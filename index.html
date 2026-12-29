@@ -8,7 +8,7 @@
 @media(max-width:900px){.layout{grid-template-columns:1fr}.side{grid-template-columns:repeat(2,minmax(0,1fr))}.screen{padding:12px}.game-title{align-items:start}.game-title h1{font-size:19px}header{padding:0 15px}.fullscreen .map-wrap{max-height:none;height:auto;aspect-ratio:1000/640}}@media(max-width:520px){.side{grid-template-columns:1fr}.tools{flex-wrap:wrap}.map-bar{font-size:11px}}
 </style>
 </head>
-<body><header><div class="brand">Park<b>Ops</b></div><div class="tag">ATTRACTION SIMULATOR · v0.1</div><button id="homeBtn" class="hidden">← Attractions</button></header>
+<body><header><div class="brand">Park<b>Ops</b></div><div class="tag">ATTRACTION SIMULATOR · v0.2</div><button id="homeBtn" class="hidden">← Attractions</button></header>
 <main id="home" class="screen"><section class="intro"><div class="tag">ATTRACTION LIBRARY</div><h1>You're in control.</h1><p>Manage guests, load boats and keep the adventure moving.</p>
 <div class="parks"><button class="park active">Magic Kingdom</button><button class="park">EPCOT</button><button class="park">Hollywood Studios</button><button class="park">Animal Kingdom</button></div>
 <div id="rideCard" class="ride-card"><div class="tag">ADVENTURELAND · WATER DARK RIDE</div><h2>Pirates of the Caribbean</h2><p>Unofficial pirate harbor simulation inspired by the Magic Kingdom attraction.</p><label style="margin-bottom:16px"><input type="checkbox" id="warm" checked> Start with guests in the queue</label><button class="primary" id="launch">Open simulator →</button></div><div id="soon" class="hidden panel">No playable attractions here yet.</div></section></main>
@@ -21,10 +21,12 @@
 <div class="bottom">Original, fictionalized fan simulation. Not affiliated with Disney or Willby's Simulators. Map, timing, guest capacities and controls are invented for gameplay, not actual attraction procedures. <a href="https://disneyworld.disney.go.com/attractions/magic-kingdom/pirates-of-the-caribbean/" target="_blank" rel="noopener">Ride inspiration</a>.</div></main>
 <script>
 'use strict';
-const $=id=>document.getElementById(id), canvas=$('map'),ctx=canvas.getContext('2d');
-const route=[[270,480],[420,480],[500,424],[514,345],[430,295],[342,295],[270,220],[300,135],[430,105],[570,105],[680,157],[820,150],[892,225],[858,320],[760,334],[700,410],[760,510],[890,510],[916,569],[720,587],[480,586],[270,566],[235,530],[270,480]];
+const $=id=>document.getElementById(id), canvas=$('map');let ctx=canvas.getContext('2d');
+const controlRoute=[[270,480],[420,480],[500,424],[514,345],[430,295],[342,295],[270,220],[300,135],[430,105],[570,105],[680,157],[820,150],[892,225],[858,320],[760,334],[700,410],[760,510],[890,510],[916,569],[720,587],[480,586],[270,566],[235,530],[270,480]];
+// Smooth corners without changing the game stations or the route concept.
+const route=[];const N=12;const anchors=controlRoute.slice(0,-1);for(let k=0;k<anchors.length;k++){let a=anchors[(k-1+anchors.length)%anchors.length],b=anchors[k],c=anchors[(k+1)%anchors.length],d=anchors[(k+2)%anchors.length];for(let j=0;j<N;j++){let t=j/N,t2=t*t,t3=t2*t;route.push([0,1].map(i=>.5*((2*b[i])+(-a[i]+c[i])*t+(2*a[i]-5*b[i]+4*c[i]-d[i])*t2+(-a[i]+3*b[i]-3*c[i]+d[i])*t3)))}}route.push(route[0]);
 const lengths=[0];for(let i=1;i<route.length;i++)lengths.push(lengths[i-1]+Math.hypot(route[i][0]-route[i-1][0],route[i][1]-route[i-1][1]));
-const total=lengths.at(-1),unloadAt=lengths[17],cap=20,boatSpeed=46;
+const total=lengths.at(-1),unloadAt=lengths[17*N],cap=20,boatSpeed=46;
 function pointAt(d){d=((d%total)+total)%total;let i=1;while(lengths[i]<d)i++;let a=route[i-1],b=route[i],f=(d-lengths[i-1])/(lengths[i]-lengths[i-1]);return {x:a[0]+(b[0]-a[0])*f,y:a[1]+(b[1]-a[1])*f,angle:Math.atan2(b[1]-a[1],b[0]-a[0])}}
 const queuePath=[[24,604],[65,604],[65,425],[202,425],[202,400],[65,400],[65,375],[202,375],[202,350],[65,350],[65,325],[202,325],[202,300],[65,300],[65,275],[202,275],[202,250],[65,250],[65,225],[220,225],[220,452],[255,465]];
 const qLen=[0];for(let i=1;i<queuePath.length;i++)qLen.push(qLen[i-1]+Math.hypot(queuePath[i][0]-queuePath[i-1][0],queuePath[i][1]-queuePath[i-1][1]));const qtotal=qLen.at(-1);
@@ -48,20 +50,105 @@ function line(points,width,color){ctx.beginPath();points.forEach((p,i)=>i?ctx.li
 function rect(x,y,w,h,fill,stroke='#505a51',r=8){ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1.5;ctx.stroke()}}
 function label(s,x,y,fill='#dbdfcc',size=15){ctx.fillStyle=fill;ctx.font='600 '+size+'px system-ui';ctx.textAlign='center';ctx.fillText(s,x,y)}
 function circle(x,y,r,fill){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=fill;ctx.fill()}
-function building(x,y,w,h,color){rect(x,y,w,h,color,'#39443f',4);ctx.fillStyle='#0002';ctx.fillRect(x+w/2,y+2,w/2-2,h-4);ctx.strokeStyle='#ffffff22';ctx.beginPath();ctx.moveTo(x+w/2,y+4);ctx.lineTo(x+w/2,y+h-4);ctx.stroke()}
-function draw(){ctx.fillStyle='#293d35';ctx.fillRect(0,0,1000,640);rect(18,17,964,605,'#26332f','#4d5c46',10);
-for(let i=0;i<180;i++){let x=(i*137.52)%980+10,y=(i*89.8)%615+10;circle(x,y,2,'#58724a44')}
-rect(38,193,186,262,'#706a51','#968464',10);rect(54,208,155,232,'#8b8063','#b5a17b',5);line(queuePath,20,'#343b30');line(queuePath,15,'#c3ad88');line(route,69,'#17282c');line(route,59,'#24515a');line(route,49,'#326b75');line(route,34,'#3d7981');line(route,1.7,'#94c4be66');rect(254,432,173,25,'#b49b72','#d6b98c',4);for(let i=0;i<15;i++)line([[263+i*10,434],[263+i*10,455]],1,'#6c5e4d');
-rect(764,474,130,23,'#b49b72','#d6b98c',4);line([[890,490],[940,455],[940,375]],16,'#b6a07c');label('EXIT',943,356,'#e5d3a7',13);
-rect(313,162,105,80,'#283b36','#53634d');for(let i=0;i<9;i++){circle(325+(i*17)%87,177+(i*31)%55,11,'#45554c');circle(325+(i*17)%87,177+(i*31)%55,6,'#52645a')}
-label('CAVERN',369,202,'#e2d7bd',13);label('THE DESCENT',480,267,'#d2e1df',12);
-rect(510,193,290,110,'#244047','#4e6863');ctx.save();ctx.translate(654,244);ctx.rotate(-.24);rect(-50,-13,100,26,'#785a36','#d2b17a',12);rect(-26,-10,50,20,'#5f4831',null,4);line([[-10,-25],[-10,24]],3,'#ccb896');line([[-30,-12],[14,-12]],2,'#b8a47f');ctx.restore();label('PRIVATEER BAY',655,287,'#cddcd3',14);
-for(let i=0;i<5;i++)building(585+i*34,350+(i%2)*34,26,33,i%2?'#987a57':'#736649');label('HARBOR VILLAGE',650,443,'#ddcba8',12);building(795,35,95,64,'#7d7152');building(705,35,75,64,'#6e634b');label('FORT',800,74,'#e9d7a9',14);label('BOARDING DOCK',345,423,'#f3d9a7',13);label('DISEMBARK',829,464,'#f3d9a7',12);label('QUEUE',133,179,'#f3d9a7',15);label('ENTRANCE',62,624,'#f3d9a7',12);label('BOAT RETURN',585,625,'#a9c9c4',12);label('PIRATE HARBOUR',505,54,'#e2dbbf',17);
-for(let i=0;i<12;i++){let p=pointAt((i*total/12+elapsed*8)%total);ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.angle);line([[-4,-8],[0,-4],[-4,0]],1.2,'#78adb077');ctx.restore()}
-for(const g of guests){let p=qPoint(g.d);circle(p.x+((g.id%3)-1)*2,p.y+((g.id%5)-2)*1.4,3.7,g.color)}
-for(const g of exiting){if(g.t<0)continue;let t=g.t/5;circle(g.x+50*Math.min(1,t*2),g.y-115*t,3.4,g.color)}
-for(const b of boats){let p=pointAt(b.d);ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.angle);rect(-25,-10,50,20,b.state==='Boarding'?'#8edbb7':'#c8a274','#f4dbae',9);rect(-20,-7,39,14,'#5d4e35',null,3);for(let i=0;i<b.passengers.length;i++)circle(-16+(i%10)*3.6,(Math.floor(i/10)-.5)*8,1.9,b.passengers[i].color);ctx.restore();label('B'+b.id,p.x,p.y-18,'#fff3d5',11)}
-}
+/* Original cutaway artwork. Drawn once into a cached canvas; moving guests and
+   boats are composited on top. All geometry is fictional and game-specific. */
+let mapArt=null;
+let rng=92482;
+function rnd(){rng=(Math.imul(rng,1664525)+1013904223)>>>0;return rng/4294967296}
+function rgba(c,a){return 'rgba('+c+','+a+')'}
+function poly(points,color,stroke=null,width=1){ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p));ctx.closePath();ctx.fillStyle=color;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=width;ctx.stroke()}}
+function shadowPoly(points,color,blur=9,dx=4,dy=6){ctx.save();ctx.shadowColor='#090b09b0';ctx.shadowBlur=blur;ctx.shadowOffsetX=dx;ctx.shadowOffsetY=dy;poly(points,color);ctx.restore()}
+function grad(x,y,w,h,a,b){let g=ctx.createLinearGradient(x,y,x+w,y+h);g.addColorStop(0,a);g.addColorStop(1,b);return g}
+function textureRect(x,y,w,h,base,colors,step=7){ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();ctx.fillStyle=base;ctx.fillRect(x,y,w,h);for(let yy=y;yy<y+h;yy+=step){for(let xx=x;xx<x+w;xx+=step){ctx.globalAlpha=.14+rnd()*.24;ctx.fillStyle=colors[Math.floor(rnd()*colors.length)];ctx.beginPath();ctx.ellipse(xx+rnd()*step,yy+rnd()*step,step*(.25+rnd()*.6),step*(.25+rnd()*.6),rnd()*Math.PI,0,Math.PI*2);ctx.fill()}}ctx.globalAlpha=1;for(let n=0;n<w*h/8;n++){let xx=x+rnd()*w,yy=y+rnd()*h;ctx.fillStyle=rnd()>.5?'#b7b5a42f':'#22282028';ctx.fillRect(xx,yy,.5+rnd()*1.8,.5+rnd()*1.8)}ctx.restore()}
+function masonry(x,y,w,h,base='#7d7969'){ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();ctx.fillStyle='#413f37';ctx.fillRect(x,y,w,h);let colors=[base,'#888371','#777363','#938b75','#69685c'];for(let yy=y;yy<y+h;yy+=8){let shift=Math.floor((yy-y)/8)%2*9;for(let xx=x-shift;xx<x+w;xx+=18){ctx.fillStyle=colors[Math.floor(rnd()*colors.length)];ctx.fillRect(xx+1,yy+1,16,6);ctx.fillStyle='#e5d2a31c';ctx.fillRect(xx+1,yy+1,16,1);ctx.fillStyle='#0c100c38';ctx.fillRect(xx+1,yy+6,16,1)}}ctx.restore()}
+function wall(x,y,w,h){ctx.save();ctx.shadowColor='#020504b8';ctx.shadowBlur=7;ctx.shadowOffsetY=5;ctx.fillStyle='#393d35';ctx.fillRect(x-2,y+3,w+4,h+2);ctx.restore();masonry(x,y,w,h);ctx.fillStyle='#b6ac8e';ctx.fillRect(x,y,w,2);ctx.fillRect(x,y,2,h);ctx.fillStyle='#28291f';ctx.fillRect(x,y+h-2,w,2);ctx.fillRect(x+w-2,y,2,h)}
+function paving(x,y,w,h){textureRect(x,y,w,h,'#a18d6b',['#9a8768','#aa9573','#89785e','#b8a380','#99876c'],9);ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();ctx.strokeStyle='#514c3e64';ctx.lineWidth=.8;for(let yy=y;yy<y+h;yy+=9){ctx.beginPath();ctx.moveTo(x,yy);ctx.lineTo(x+w,yy);ctx.stroke();for(let xx=x+((yy-y)/9%2)*7;xx<x+w;xx+=14){ctx.beginPath();ctx.moveTo(xx,yy);ctx.lineTo(xx,yy+9);ctx.stroke()}}ctx.restore()}
+function wood(x,y,w,h,vertical=false){ctx.save();ctx.shadowColor='#0009';ctx.shadowBlur=6;ctx.shadowOffsetY=4;ctx.fillStyle='#302e23';ctx.fillRect(x-2,y-1,w+4,h+4);ctx.restore();ctx.fillStyle='#6c5136';ctx.fillRect(x,y,w,h);let n=vertical?w:h;for(let i=0;i<n;i+=5){let shades=['#96774f','#816442','#a08055','#735738','#8c6d49'];ctx.fillStyle=shades[Math.floor(rnd()*shades.length)];if(vertical){ctx.fillRect(x+i,y,4,h);ctx.fillStyle='#dac08b46';ctx.fillRect(x+i,y,1,h)}else{ctx.fillRect(x,y+i,w,4);ctx.fillStyle='#dac08b46';ctx.fillRect(x,y+i,w,1)}}ctx.strokeStyle='#382e21';ctx.lineWidth=1.4;ctx.strokeRect(x,y,w,h)}
+function crate(x,y,s=8){ctx.save();ctx.shadowColor='#0b1009b0';ctx.shadowOffsetX=2;ctx.shadowOffsetY=3;ctx.shadowBlur=3;ctx.fillStyle='#81643e';ctx.fillRect(x,y,s,s);ctx.restore();ctx.strokeStyle='#3d3021';ctx.lineWidth=1;ctx.strokeRect(x,y,s,s);line([[x+1,y+1],[x+s-1,y+s-1]],1,'#c1a26a');line([[x+s-1,y+1],[x+1,y+s-1]],1,'#b08c59')}
+function barrel(x,y,r=4){circle(x+1.5,y+2,r+1,'#1719108c');circle(x,y,r,'#5d402c');circle(x,y,r-1,'#ad854e');line([[x-r+1,y],[x+r-1,y]],.7,'#453622');circle(x-1,y-1,1,'#d0a971')}
+function palm(x,y,s=1){ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.fillStyle='#101b11a8';ctx.beginPath();ctx.ellipse(7,8,18,10,.45,0,Math.PI*2);ctx.fill();circle(0,0,3,'#886f4e');for(let i=0;i<9;i++){let a=i*Math.PI*2/9+rnd()*.21;ctx.save();ctx.rotate(a);ctx.beginPath();ctx.moveTo(-1,0);ctx.quadraticCurveTo(7,-7,19,-2);ctx.quadraticCurveTo(11,3,0,2);ctx.fillStyle=['#365f35','#587840','#466b3b','#78904b'][i%4];ctx.fill();line([[0,0],[16,-1]],.6,'#a6af5d76');ctx.restore()}circle(-1,-1,2,'#6b823f');ctx.restore()}
+function rock(x,y,r){let points=[];for(let i=0;i<7;i++){let a=i*2*Math.PI/7,rr=r*(.78+rnd()*.4);points.push([x+Math.cos(a)*rr,y+Math.sin(a)*rr*.75])}shadowPoly(points,'#565b50',4,2,3);poly([points[0],points[1],points[2],[x,y]],'#43493f');poly([points[3],points[4],points[5],[x,y]],'#73766a');line([points[4],points[5],points[6]],1,'#a2a18b86')}
+function roof(x,y,w,h,tint=0){let colors=[['#9a593e','#6d3f2e','#b46f4d'],['#696b5c','#41473d','#93917d'],['#7d8058','#4e5740','#a09e74']][tint%3];ctx.save();ctx.shadowColor='#000b';ctx.shadowBlur=6;ctx.shadowOffsetX=3;ctx.shadowOffsetY=5;ctx.fillStyle='#c4a77c';ctx.fillRect(x-2,y-2,w+4,h+5);ctx.restore();ctx.fillStyle=colors[0];ctx.fillRect(x,y,w,h);ctx.fillStyle=colors[1];ctx.fillRect(x+w/2,y,w/2,h);for(let yy=y;yy<y+h;yy+=4){line([[x,yy],[x+w,yy]],.7,'#332d286b');for(let xx=x+((yy-y)/4%2)*3;xx<x+w;xx+=6)line([[xx,yy],[xx,Math.min(yy+4,y+h)]],.5,'#dfbe8b4d')}line([[x+w/2,y],[x+w/2,y+h]],2,colors[2]);ctx.strokeStyle='#3c392e';ctx.lineWidth=1;ctx.strokeRect(x,y,w,h);rect(x+w/2-3,y+h*.25,6,5,'#827764','#453c2d',0)}
+function lantern(x,y){let g=ctx.createRadialGradient(x,y,0,x,y,12);g.addColorStop(0,'#ffe6a786');g.addColorStop(1,'#eca74b00');circle(x,y,12,g);circle(x,y,2,'#ffe2a0');circle(x+1,y+1,.7,'#fffae2')}
+function plaque(s,x,y){ctx.font='600 11px system-ui';let w=ctx.measureText(s).width+14;rect(x-w/2,y-12,w,17,'#1c2523dc','#b2a58768',3);label(s,x,y,'#f6e6c5',11)}
+function pirateShip(x,y,angle){ctx.save();ctx.translate(x,y);ctx.rotate(angle);let hull=[[-64,-3],[-52,-18],[-26,-22],[38,-20],[63,-5],[62,5],[44,19],[-30,22],[-53,16]];shadowPoly(hull,'#34261b',11,5,7);poly(hull,'#82583a','#33271e',2);poly([[-56,-3],[-47,-14],[-22,-17],[36,-15],[54,-3],[44,13],[-30,16],[-46,11]],'#ad8b5d','#cdb388',1);ctx.save();ctx.beginPath();ctx.moveTo(-56,-3);ctx.lineTo(-47,-14);ctx.lineTo(-22,-17);ctx.lineTo(36,-15);ctx.lineTo(54,-3);ctx.lineTo(44,13);ctx.lineTo(-30,16);ctx.lineTo(-46,11);ctx.closePath();ctx.clip();for(let yy=-18;yy<=16;yy+=3)line([[-57,yy],[56,yy]],.8,'#59452d8c');for(let xx=-45;xx<55;xx+=11)line([[xx,-17],[xx,16]],.6,'#54402b4d');ctx.restore();rect(31,-12,15,24,'#6f4b31','#39291f',2);rect(-37,-10,12,20,'#664831','#39291f',2);for(let i=-22;i<31;i+=13){rect(i,-22,7,4,'#302e27',null,1);rect(i,18,7,4,'#302e27',null,1)}for(let xx of [-20,17]){circle(xx,0,4,'#382c21');line([[xx,-31],[xx,31]],2,'#9f8054');poly([[xx-4,-29],[xx-19,-11],[xx-15,11],[xx-4,29]],'#d0c7a7','#8f886f',1);line([[xx-13,-12],[xx-13,12]],.8,'#998e71');line([[xx-4,-28],[xx+14,0],[xx-4,28]],.65,'#c4a777')}line([[-62,0],[-77,0]],2,'#b99e70');ctx.restore()}
+function buildMap(){let original=ctx;mapArt=document.createElement('canvas');mapArt.width=1000;mapArt.height=640;ctx=mapArt.getContext('2d');rng=92482;
+// Outdoor vegetation and fine sand/gravel ground, with a roofless show building.
+textureRect(0,0,1000,640,'#726e52',['#777650','#626d4a','#83805a','#666c4b','#928463'],8);
+for(let i=0;i<4800;i++){let x=rnd()*1000,y=rnd()*640;circle(x,y,.3+rnd()*1.4,['#aaa67d35','#273c2637','#c0b18b30'][i%3])}
+paving(43,34,914,573);rect(24,18,955,607,'#343930aa','#83816b',10);
+textureRect(35,29,931,585,'#55594c',['#595b4e','#626354','#515548','#6f6a58','#444c41'],10);
+for(let i=0;i<160;i++){let x=40+rnd()*915,y=35+rnd()*565;line([[x,y],[x+3+rnd()*11,y+rnd()*2]],.6,'#9b987342')}
+// Separate cavern, harbour and village floors, subtly lit set pieces.
+textureRect(290,117,152,154,'#343b33',['#40463a','#323b33','#4c5043','#59594a'],6);
+textureRect(520,175,286,128,'#3f524c',['#334943','#40564e','#4e5c50','#41544b'],9);
+paving(574,337,130,147);paving(695,28,232,98);
+wall(31,24,939,7);wall(31,24,7,583);wall(963,24,7,592);wall(31,610,939,7);
+// Channel: stone banks, sloped wet edges, layered deep blue-green water.
+ctx.save();ctx.shadowColor='#030806c9';ctx.shadowBlur=10;ctx.shadowOffsetX=4;ctx.shadowOffsetY=5;line(route,79,'#282e28');ctx.restore();line(route,75,'#827e66');line(route,67,'#4f5247');line(route,61,'#182f30');line(route,55,'#25484b');line(route,45,'#31595b');line(route,31,'#385e60');
+// Water ripples and masonry following the precise simulated channel.
+for(let d=0;d<total;d+=8){let p=pointAt(d),nx=Math.sin(p.angle),ny=-Math.cos(p.angle),tx=Math.cos(p.angle),ty=Math.sin(p.angle);for(let side of [-1,1]){let o=34*side,x=p.x+nx*o,y=p.y+ny*o;line([[x-tx*3,y-ty*3],[x+tx*3,y+ty*3]],2,['#aea082','#777561','#8d856e'][Math.floor(rnd()*3)]);if(rnd()>.25)line([[x-nx*2,y-ny*2],[x+nx*2,y+ny*2]],.8,'#34392d')}
+for(let i=0;i<2;i++){let o=(rnd()-.5)*44,x=p.x+nx*o,y=p.y+ny*o,l=2+rnd()*9;line([[x-tx*l,y-ty*l],[x+tx*l,y+ty*l]],.45+rnd()*.6,rnd()>.55?'#94beb15e':'#182e2e5c')}}
+// The entrance courtyard and roofless queue: hand-laid pavers and rails.
+paving(39,190,183,259);wall(39,190,185,8);wall(39,190,7,263);wall(216,190,8,27);
+paving(13,581,90,25);line(queuePath,19,'#443f30');line(queuePath,15,'#a59373');
+for(let i=0;i<queuePath.length-1;i++){let a=queuePath[i],b=queuePath[i+1],dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy);for(let t=0;t<len;t+=8){let x=a[0]+dx*t/len,y=a[1]+dy*t/len;line([[x-dy/len*7,y+dx/len*7],[x+dy/len*7,y-dx/len*7]],.65,'#675b466b')}if(i>1){let nx=-dy/len*9,ny=dx/len*9;line([[a[0]+nx,a[1]+ny],[b[0]+nx,b[1]+ny]],1.4,'#61523d');for(let t=4;t<len;t+=18){circle(a[0]+nx+dx*t/len,a[1]+ny+dy*t/len,1.8,'#d6b788')}}}
+for(let y=235;y<420;y+=50){lantern(44,y);lantern(216,y)}
+// Service courtyard above the queue; fictional cutaway building and landscape.
+paving(44,39,205,124);wall(44,39,206,8);wall(44,39,7,124);wall(44,155,206,7);
+roof(67,52,49,65,0);roof(176,58,49,60,1);paving(123,57,45,84);
+for(let i=0;i<5;i++){crate(130+i%2*13,70+i*10,9);barrel(153,72+i*10,3)}lantern(148,148);
+paving(38,470,155,109);wall(38,470,14,7);wall(78,470,115,7);wall(186,470,7,109);
+roof(78,488,56,53,0);roof(143,502,30,31,2);
+// The rocky grotto: shadows, layered formations, a small sandbar.
+for(let i=0;i<38;i++){let x=330+rnd()*92,y=154+rnd()*85;rock(x,y,5+rnd()*12)}
+for(let i=0;i<9;i++){let x=310+rnd()*30,y=145+rnd()*60;rock(x,y,4+rnd()*8)}
+poly([[350,237],[374,228],[404,233],[418,249],[387,257],[353,250]],'#9b8964','#5f5844',1);
+crate(374,238,9);barrel(388,245,4);lantern(356,210);
+// Set the harbour basin apart from the main navigable waterway.
+rect(534,193,262,102,'#333b31','#747d66',12);rect(540,199,250,90,'#34585a','#222d29',9);
+for(let i=0;i<230;i++){let x=546+rnd()*237,y=203+rnd()*81;line([[x,y],[x+2+rnd()*10,y+.5]],.65,rnd()>.5?'#71938e59':'#203b3b7a')}
+pirateShip(668,247,-.16);wood(545,204,15,76,true);for(let i=0;i<4;i++)barrel(551,216+i*16,3);lantern(551,270);
+// An extra cutaway quayside set: market sheds, cobbles and timber cargo.
+paving(294,338,150,74);wall(294,339,150,6);wall(294,339,6,72);
+roof(308,351,40,45,0);roof(361,351,41,45,2);
+wood(408,354,26,40);for(let i=0;i<4;i++){crate(411+i%2*9,360+i*7,7);barrel(421,390+i%2*4,3)}
+lantern(354,380);lantern(435,400);
+paving(438,524,247,21);wall(438,524,247,5);for(let i=0;i<12;i++){if(i%3===0)crate(446+i*18,532,8);else barrel(450+i*18,536,4)}
+// Village scenery, narrow alleyways, market crates and warm lights.
+wall(579,338,125,6);
+roof(586,352,28,37,0);roof(620,350,32,34,1);roof(662,351,31,35,2);roof(585,410,35,35,1);roof(642,417,30,33,0);
+paving(623,391,24,26);crate(627,393,8);crate(641,400,7);barrel(631,408);lantern(618,390);lantern(663,398);lantern(624,453);
+// Fort: thick stone walls, crenellations and an inner tiled yard.
+paving(695,29,234,95);wall(702,35,217,14);wall(702,35,14,87);wall(905,35,14,87);wall(702,108,72,14);wall(850,108,69,14);for(let x=704;x<917;x+=19){wall(x,31,10,9);wall(x,116,10,7)}
+roof(734,58,52,38,1);roof(852,62,41,32,0);for(let i=0;i<5;i++){crate(800+i%2*10,58+i*8,7);barrel(826+i%2*7,59+i*8,3)}lantern(812,109);
+// Docks form the real game positions. Timber planks and bollards.
+wood(251,433,176,24,true);wood(764,473,130,25,true);
+for(let x=260;x<426;x+=29){circle(x,455,2.9,'#332c20');circle(x,454,1.8,'#bd9965')}
+for(let x=770;x<893;x+=25){circle(x,496,2.9,'#332c20');circle(x,495,1.8,'#bd9965')}
+for(let i=0;i<4;i++){crate(260+i*11,430,8);barrel(779+i*11,470,3)}
+line([[890,490],[940,455],[940,375]],21,'#3b3d31');line([[890,490],[940,455],[940,375]],16,'#ae9b78');line([[890,490],[940,455],[940,375]],1,'#78684c');
+for(let y=386;y<450;y+=8)line([[932,y],[948,y]],.8,'#817352');wall(928,365,24,7);lantern(941,378);
+// Plants, rocks, crates outside the travel lanes. Every prop is generated.
+for(let p of [[54,128,.75],[239,138,.8],[50,150,.8],[194,143,.62],[255,63,.9],[295,51,.8],[925,65,.8],[948,99,.75],[951,264,.8],[949,325,.9],[45,528,.65],[145,550,.7],[153,545,.5],[179,580,1.1],[508,372,.53]]){if(p[0]===508)continue;palm(...p)}
+for(let p of [[84,128,6],[105,137,7],[167,149,5],[227,105,5],[248,102,7],[90,475,6],[74,490,7],[138,506,6],[930,315,6],[949,335,5]])rock(...p);
+for(let i=0;i<13;i++){let x=121+(i%4)*12,y=84+Math.floor(i/4)*10;crate(x,y,6)}
+// Readable unobtrusive map labels, deliberately not an actual facility plan.
+plaque('COURTYARD',134,153);plaque('QUEUE',130,181);plaque('ENTRANCE',64,608);plaque('BOARDING DOCK',339,420);plaque('MARKET SET',367,335);plaque('CAVERN',374,183);plaque('DESCENT',458,278);plaque('PRIVATEER BAY',670,282);plaque('HARBOR VILLAGE',640,472);plaque('FORT',812,23);plaque('DISEMBARK',828,463);plaque('EXIT',941,365);plaque('BOAT RETURN',586,611);
+// A restrained grain and ambient shadow layer brings the materials together.
+for(let i=0;i<90000;i++){let x=rnd()*1000,y=rnd()*640;ctx.fillStyle=i%2?'#dfd5b213':'#11161315';ctx.fillRect(x,y,.55+rnd(),.55+rnd())}
+let vignette=ctx.createRadialGradient(510,320,220,510,320,610);vignette.addColorStop(0,'#10180d00');vignette.addColorStop(1,'#11180f59');ctx.fillStyle=vignette;ctx.fillRect(0,0,1000,640);
+ctx=original}
+function guestDot(x,y,color,small=false){ctx.save();ctx.translate(x,y);ctx.fillStyle='#101910a0';ctx.beginPath();ctx.ellipse(1,1,small?2:2.9,small?1.6:2,0,0,Math.PI*2);ctx.fill();ctx.fillStyle=color;ctx.beginPath();ctx.ellipse(0,0,small?1.7:2.5,small?1.6:2.3,0,0,Math.PI*2);ctx.fill();circle(-.5,-1,small?.7:1.1,'#e4b796');ctx.restore()}
+function drawBoat(b){let p=pointAt(b.d);ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.angle);ctx.save();ctx.shadowColor='#101b1a88';ctx.shadowBlur=5;ctx.shadowOffsetY=3;poly([[-25,-1],[-20,-10],[17,-10],[27,-3],[27,3],[17,10],[-20,10]],'#58412d','#1b2924',1.5);ctx.restore();poly([[-21,-1],[-16,-7],[16,-7],[22,0],[16,7],[-16,7]],'#b99461','#d9ba88',1);
+for(let i=0;i<5;i++){let x=-15+i*7.5;rect(x,-7,3,14,'#755838','#4b3929',.8);ctx.fillStyle='#cdad78';ctx.fillRect(x,-6.5,1,13)}
+for(let i=0;i<b.passengers.length;i++)guestDot(-13+(Math.floor(i/4))*7,-5+(i%4)*3.4,b.passengers[i].color,true);
+line([[-20,-8],[15,-8]],1.4,'#d8b780');line([[-20,8],[15,8]],1.1,'#c2a472');circle(20,0,2,b.state==='Boarding'?'#91d9b3':'#e1b77c');ctx.restore();ctx.font='bold 10px system-ui';let w=ctx.measureText('B'+b.id).width+8;rect(p.x-w/2,p.y-25,w,13,'#172420dc',null,2);label('B'+b.id,p.x,p.y-15,'#f4ecd8',10)}
+function draw(){if(!mapArt)buildMap();ctx.drawImage(mapArt,0,0);
+for(let i=0;i<45;i++){let p=pointAt((i*total/45+elapsed*9)%total),off=Math.sin(i*4.83)*18,nx=Math.sin(p.angle),ny=-Math.cos(p.angle);ctx.save();ctx.translate(p.x+nx*off,p.y+ny*off);ctx.rotate(p.angle);line([[-6,-1],[-2,0],[5,-1]],.9,'#a3ccc743');ctx.restore()}
+for(const g of guests){let p=qPoint(g.d);guestDot(p.x+((g.id%3)-1)*2,p.y+((g.id%5)-2)*1.4,g.color)}
+for(const g of exiting){if(g.t<0)continue;let t=g.t/5;guestDot(g.x+50*Math.min(1,t*2),g.y-115*t,g.color)}
+for(const b of boats)drawBoat(b)}
 function updateUI(){let b=dock(),n=b?.passengers.length||0;$('queue').textContent=guests.length;$('served').textContent=served;$('aboard').textContent=boats.reduce((a,b)=>a+b.passengers.length,0);$('wait').textContent=guests.length?Math.floor(elapsed-guests[0].age)+'s':'0s';$('clock').textContent=fmt(elapsed);$('dockStatus').textContent=b?'Boat '+b.id+' · '+n+'/'+cap+' guests':'Waiting for boat';$('fillBar').style.width=(n/cap*100)+'%';$('group').disabled=paused||!canBoard();$('send').disabled=paused||!b||n===0;$('liveLabel').textContent=paused?'PAUSED':'RUNNING';$('fleet').replaceChildren(...boats.map(b=>{let e=document.createElement('div');e.className='boat';let a=document.createElement('b'),s=document.createElement('span');a.textContent='B'+b.id+' · '+b.passengers.length+'/'+cap;s.textContent=b.state;e.append(a,s);return e}));}
 function tick(now){let dt=Math.min(.10,(now-last)/1000);last=now;if(running){if(!paused)update(dt*Number($('speed').value));draw();if(++frame%10===0)updateUI()}requestAnimationFrame(tick)}
 function launch(){$('home').classList.add('hidden');$('game').classList.remove('hidden');$('homeBtn').classList.remove('hidden');running=true;reset()}
