@@ -12,8 +12,9 @@
 @media(max-width:900px){.console{grid-row:span 3}}@media(max-width:520px){.console{grid-row:auto}}
 /* Dedicated touch console enabled only from the mobile launch link. */
 body.mobile-mode .screen{max-width:860px;padding:12px}body.mobile-mode .layout{display:flex;flex-direction:column;gap:12px}body.mobile-mode .side{display:flex;flex-direction:column;gap:12px}body.mobile-mode .console{padding:12px;border-radius:14px;display:grid;gap:10px}body.mobile-mode .console-header{padding:9px 6px;font-size:12px}body.mobile-mode .console-title{font-size:16px}body.mobile-mode .console-zone{margin:0;padding:15px;border-radius:10px}body.mobile-mode .zone-title{font-size:14px;margin-bottom:14px}body.mobile-mode .control-name{font-size:12px;line-height:1.2}body.mobile-mode .button-bank,body.mobile-mode .unload-bank{gap:12px}body.mobile-mode .control{min-height:126px;padding:12px;gap:8px;justify-content:center}body.mobile-mode .push{height:68px;width:68px;border-width:5px}body.mobile-mode .control-key{font-size:12px}body.mobile-mode .lamp{width:14px;height:14px}body.mobile-mode .readout{font-size:13px;padding:12px}body.mobile-mode .console-row{min-height:46px;gap:14px}body.mobile-mode .console-row label:not(.selector),body.mobile-mode .unload-auto>label{font-size:12px}body.mobile-mode .selector{width:90px;flex-basis:90px;grid-template-rows:36px 13px;gap:5px 8px}body.mobile-mode .selector span:before{width:34px;height:26px;top:4px;left:5px}body.mobile-mode .selector input:checked+span:before{transform:translateX(43px)}body.mobile-mode .selector small{font-size:10px}body.mobile-mode .console select{font-size:16px;min-height:44px;padding:8px 12px}body.mobile-mode input[type=range]{width:130px;min-height:44px}body.mobile-mode .tools button,body.mobile-mode #homeBtn{min-height:44px}body.mobile-mode .map-panel{position:sticky;top:0;z-index:2;box-shadow:0 8px 20px #0008}body.mobile-mode .map-wrap{max-height:38vh}body.mobile-mode canvas{object-fit:contain}body.mobile-mode .game-title{align-items:flex-start;flex-direction:column}body.mobile-mode .legend{padding:7px;gap:9px}body.mobile-mode .key-hint{display:none}body.mobile-mode #expand{display:none}body.mobile-mode .metric b{font-size:28px}@media(max-height:480px) and (orientation:landscape){body.mobile-mode .layout{display:grid;grid-template-columns: minmax(0,1fr) minmax(280px, .85fr);align-items:start}body.mobile-mode .screen{max-width:none}body.mobile-mode .map-wrap{max-height:none}body.mobile-mode .map-panel{top:8px}}</style>
+<link rel="stylesheet" href="simulator-console.css">
 </head>
-<body><header><div class="brand">Park<b>Ops</b></div><div class="tag">ATTRACTION SIMULATOR · v0.4</div><button id="homeBtn">← Attractions</button></header>
+<body><header><div class="brand">Park<b>Ops</b></div><div class="tag">ATTRACTION SIMULATOR · v0.7</div><button id="homeBtn">← Attractions</button></header>
 <input id="warm" type="checkbox" hidden checked>
 <main id="game" class="screen"><div class="game-title"><div><div class="tag">MAGIC KINGDOM / ADVENTURELAND</div><h1>Pirates of the Caribbean <span class="muted" style="font-size:12px">· inspired scenario</span></h1></div><div class="tools"><button id="pause">Ⅱ Pause</button><button id="expand">⛶ Expand</button><button id="reset">Restart</button></div></div>
 <div class="layout"><div class="map-panel"><div class="map-bar"><strong>Harbour overview</strong><span class="live" id="liveLabel">RUNNING</span><span class="muted" id="clock">00:00</span></div><div class="map-wrap"><canvas id="map" width="1000" height="640" aria-label="Top down fictional pirate water ride map with animated guests and boats"></canvas></div><div class="legend"><span><i style="background:#f0c58d"></i>Guests</span><span><i style="background:#8edbb7"></i>Boats</span><span><i style="background:#6cabb0"></i>Water route</span><span><i style="background:#c3ad88"></i>Guest walkway</span></div></div>
@@ -160,11 +161,21 @@ for(let y=386;y<450;y+=8)line([[932,y],[948,y]],.8,'#817352');wall(928,365,24,7)
 for(let p of [[54,128,.75],[239,138,.8],[50,150,.8],[194,143,.62],[255,63,.9],[295,51,.8],[925,65,.8],[948,99,.75],[951,264,.8],[949,325,.9],[45,528,.65],[145,550,.7],[153,545,.5],[179,580,1.1],[508,372,.53]]){if(p[0]===508)continue;palm(...p)}
 for(let p of [[84,128,6],[105,137,7],[167,149,5],[227,105,5],[248,102,7],[90,475,6],[74,490,7],[138,506,6],[930,315,6],[949,335,5]])rock(...p);
 for(let i=0;i<13;i++){let x=121+(i%4)*12,y=84+Math.floor(i/4)*10;crate(x,y,6)}
+// Additional scenic architecture and low amber lighting for the cutaway.
+wall(74,158,110,5);wall(53,185,120,4);
+for(let j=0;j<6;j++){let x=280+j*12,y=411;barrel(x,y,3);if(j%2===0)crate(x+4,y-8,6)}
+for(let y=310;y<442;y+=24){if(y<360||y>397){crate(914,y,8);barrel(924,y+4,3)}}
+for(let j=0;j<8;j++){let x=543+(j%4)*20,y=162+Math.floor(j/4)*9;crate(x,y,7)}
+for(let j=0;j<5;j++){let x=301+j*17;rock(x,250,7);if(j%2===0)lantern(x,246)}
+for(let j=0;j<6;j++){let x=720+j*13;barrel(x,288,3)}
+// Uneven lighting in the interior, with localized spill at the docks and sets.
+let caveShade=ctx.createRadialGradient(369,198,12,369,198,88);caveShade.addColorStop(0,'#07130f65');caveShade.addColorStop(1,'#07130f00');circle(369,198,88,caveShade);
+for(let p of [[345,446],[825,485],[650,245],[132,216],[132,411],[801,72],[364,375]]){let g=ctx.createRadialGradient(p[0],p[1],0,p[0],p[1],28);g.addColorStop(0,'#e9bc7c26');g.addColorStop(1,'#e9bc7c00');circle(p[0],p[1],28,g)}
 // Readable unobtrusive map labels, deliberately not an actual facility plan.
 plaque('COURTYARD',134,153);plaque('QUEUE',130,181);plaque('ENTRANCE',64,608);plaque('BOARDING DOCK',339,420);plaque('MARKET SET',367,335);plaque('CAVERN',374,183);plaque('DESCENT',458,278);plaque('PRIVATEER BAY',670,282);plaque('HARBOR VILLAGE',640,472);plaque('FORT',812,23);plaque('DISEMBARK',828,463);plaque('EXIT',941,365);plaque('BOAT RETURN',586,611);
 // A restrained grain and ambient shadow layer brings the materials together.
 for(let i=0;i<90000;i++){let x=rnd()*1000,y=rnd()*640;ctx.fillStyle=i%2?'#dfd5b213':'#11161315';ctx.fillRect(x,y,.55+rnd(),.55+rnd())}
-let vignette=ctx.createRadialGradient(510,320,220,510,320,610);vignette.addColorStop(0,'#10180d00');vignette.addColorStop(1,'#11180f59');ctx.fillStyle=vignette;ctx.fillRect(0,0,1000,640);
+let vignette=ctx.createRadialGradient(510,320,220,510,320,610);vignette.addColorStop(0,'#10180d00');vignette.addColorStop(1,'#11180f70');ctx.fillStyle=vignette;ctx.fillRect(0,0,1000,640);
 ctx=original}
 function guestDot(x,y,color,small=false){ctx.save();ctx.translate(x,y);ctx.fillStyle='#101910a0';ctx.beginPath();ctx.ellipse(1,1,small?2:2.9,small?1.6:2,0,0,Math.PI*2);ctx.fill();ctx.fillStyle=color;ctx.beginPath();ctx.ellipse(0,0,small?1.7:2.5,small?1.6:2.3,0,0,Math.PI*2);ctx.fill();circle(-.5,-1,small?.7:1.1,'#e4b796');ctx.restore()}
 function drawBoat(b){let p=pointAt(b.d);ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.angle);ctx.save();ctx.shadowColor='#101b1a88';ctx.shadowBlur=5;ctx.shadowOffsetY=3;poly([[-25,-1],[-20,-10],[17,-10],[27,-3],[27,3],[17,10],[-20,10]],'#58412d','#1b2924',1.5);ctx.restore();poly([[-21,-1],[-16,-7],[16,-7],[22,0],[16,7],[-16,7]],'#b99461','#d9ba88',1);
@@ -191,4 +202,5 @@ $('homeBtn').onclick=()=>{location.href='index.html'};$('group').onclick=()=>{if
 
 document.addEventListener('keydown',e=>{if(!running||/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;if(e.code==='Space'&&document.activeElement.tagName!=='BUTTON'){e.preventDefault();$('pause').click()}if(e.key.toLowerCase()==='b')$('group').click();if(e.key.toLowerCase()==='d')$('send').click();if(e.key.toLowerCase()==='u')$('unload').click()});document.body.classList.toggle('mobile-mode',new URLSearchParams(location.search).get('mobile')==='1');$('warm').checked=new URLSearchParams(location.search).get('warm')!=='0';running=true;reset();requestAnimationFrame(tick);
 </script>
+<script src="simulator-console.js"></script>
 </body></html>
