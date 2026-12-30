@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ParkOps — Rise of the Resistance</title>
+<style>
+*{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;background:#000;color:#fff;font:14px system-ui,sans-serif;overflow:hidden}#viewport{position:fixed;inset:0;display:grid;place-items:center;overflow:hidden}#stage{position:relative;width:1863px;height:800px;flex:none;transform-origin:top left;overflow:hidden;background:#000}#game{display:block;width:1863px;height:800px;border:0;background:#000}#toolbar{position:fixed;z-index:2;top:max(10px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));display:flex;gap:8px}#toolbar a,#toolbar button{font:600 12px system-ui,sans-serif;text-decoration:none;color:#e3e3e3;background:#151515d9;border:1px solid #555;padding:7px 10px;border-radius:5px;cursor:pointer}#toolbar a:focus-visible,#toolbar button:focus-visible{outline:2px solid #fff}#toolbar button[hidden]{display:none}
+</style>
+</head>
+<body>
+<div id="viewport"><div id="stage"><iframe id="game" src="https://sims.willby.info/sim/rotr_f/index.php" title="Rise of the Resistance by Willby" allow="fullscreen; autoplay 'none'" allowfullscreen sandbox="allow-scripts allow-same-origin allow-forms" scrolling="no" referrerpolicy="strict-origin-when-cross-origin"></iframe></div></div>
+<nav id="toolbar" aria-label="Game navigation"><a href="index.html">← Attractions</a><button id="full" type="button">Fullscreen</button></nav>
+<script>
+const stage=document.getElementById('stage'),view=document.getElementById('viewport'),full=document.getElementById('full');
+function fit(){const w=view.clientWidth,h=view.clientHeight,s=Math.min(w/1863,h/800);stage.style.position='absolute';stage.style.left=((w-1863*s)/2)+'px';stage.style.top=((h-800*s)/2)+'px';stage.style.transform='scale('+s+')'}
+window.addEventListener('resize',fit);document.addEventListener('fullscreenchange',fit);if(window.visualViewport)window.visualViewport.addEventListener('resize',fit);fit();
+if(!document.documentElement.requestFullscreen)full.hidden=true;
+full.addEventListener('click',async()=>{try{if(document.fullscreenElement){await document.exitFullscreen()}else{await document.documentElement.requestFullscreen()}}catch(e){console.warn('Fullscreen unavailable',e)}});document.addEventListener('fullscreenchange',()=>{full.textContent=document.fullscreenElement?'Exit fullscreen':'Fullscreen'});
+</script>
+</body></html>
