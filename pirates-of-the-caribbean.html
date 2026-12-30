@@ -14,7 +14,7 @@
 body.mobile-mode .screen{max-width:860px;padding:12px}body.mobile-mode .layout{display:flex;flex-direction:column;gap:12px}body.mobile-mode .side{display:flex;flex-direction:column;gap:12px}body.mobile-mode .console{padding:12px;border-radius:14px;display:grid;gap:10px}body.mobile-mode .console-header{padding:9px 6px;font-size:12px}body.mobile-mode .console-title{font-size:16px}body.mobile-mode .console-zone{margin:0;padding:15px;border-radius:10px}body.mobile-mode .zone-title{font-size:14px;margin-bottom:14px}body.mobile-mode .control-name{font-size:12px;line-height:1.2}body.mobile-mode .button-bank,body.mobile-mode .unload-bank{gap:12px}body.mobile-mode .control{min-height:126px;padding:12px;gap:8px;justify-content:center}body.mobile-mode .push{height:68px;width:68px;border-width:5px}body.mobile-mode .control-key{font-size:12px}body.mobile-mode .lamp{width:14px;height:14px}body.mobile-mode .readout{font-size:13px;padding:12px}body.mobile-mode .console-row{min-height:46px;gap:14px}body.mobile-mode .console-row label:not(.selector),body.mobile-mode .unload-auto>label{font-size:12px}body.mobile-mode .selector{width:90px;flex-basis:90px;grid-template-rows:36px 13px;gap:5px 8px}body.mobile-mode .selector span:before{width:34px;height:26px;top:4px;left:5px}body.mobile-mode .selector input:checked+span:before{transform:translateX(43px)}body.mobile-mode .selector small{font-size:10px}body.mobile-mode .console select{font-size:16px;min-height:44px;padding:8px 12px}body.mobile-mode input[type=range]{width:130px;min-height:44px}body.mobile-mode .tools button,body.mobile-mode #homeBtn{min-height:44px}body.mobile-mode .map-panel{position:sticky;top:0;z-index:2;box-shadow:0 8px 20px #0008}body.mobile-mode .map-wrap{max-height:38vh}body.mobile-mode canvas{object-fit:contain}body.mobile-mode .game-title{align-items:flex-start;flex-direction:column}body.mobile-mode .legend{padding:7px;gap:9px}body.mobile-mode .key-hint{display:none}body.mobile-mode #expand{display:none}body.mobile-mode .metric b{font-size:28px}@media(max-height:480px) and (orientation:landscape){body.mobile-mode .layout{display:grid;grid-template-columns: minmax(0,1fr) minmax(280px, .85fr);align-items:start}body.mobile-mode .screen{max-width:none}body.mobile-mode .map-wrap{max-height:none}body.mobile-mode .map-panel{top:8px}}</style>
 <link rel="stylesheet" href="simulator-console.css">
 </head>
-<body><header><div class="brand">Park<b>Ops</b></div><div class="tag">ATTRACTION SIMULATOR · v0.7</div><button id="homeBtn">← Attractions</button></header>
+<body><header><div class="brand">Park<b>Ops</b></div><div class="tag">ATTRACTION SIMULATOR · v0.8</div><button id="homeBtn">← Attractions</button></header>
 <input id="warm" type="checkbox" hidden checked>
 <main id="game" class="screen"><div class="game-title"><div><div class="tag">MAGIC KINGDOM / ADVENTURELAND</div><h1>Pirates of the Caribbean <span class="muted" style="font-size:12px">· inspired scenario</span></h1></div><div class="tools"><button id="pause">Ⅱ Pause</button><button id="expand">⛶ Expand</button><button id="reset">Restart</button></div></div>
 <div class="layout"><div class="map-panel"><div class="map-bar"><strong>Harbour overview</strong><span class="live" id="liveLabel">RUNNING</span><span class="muted" id="clock">00:00</span></div><div class="map-wrap"><canvas id="map" width="1000" height="640" aria-label="Top down fictional pirate water ride map with animated guests and boats"></canvas></div><div class="legend"><span><i style="background:#f0c58d"></i>Guests</span><span><i style="background:#8edbb7"></i>Boats</span><span><i style="background:#6cabb0"></i>Water route</span><span><i style="background:#c3ad88"></i>Guest walkway</span></div></div>
@@ -100,89 +100,111 @@ function roof(x,y,w,h,tint=0){let colors=[['#9a593e','#6d3f2e','#b46f4d'],['#696
 function lantern(x,y){let g=ctx.createRadialGradient(x,y,0,x,y,12);g.addColorStop(0,'#ffe6a786');g.addColorStop(1,'#eca74b00');circle(x,y,12,g);circle(x,y,2,'#ffe2a0');circle(x+1,y+1,.7,'#fffae2')}
 function plaque(s,x,y){ctx.font='600 11px system-ui';let w=ctx.measureText(s).width+14;rect(x-w/2,y-12,w,17,'#1c2523dc','#b2a58768',3);label(s,x,y,'#f6e6c5',11)}
 function pirateShip(x,y,angle){ctx.save();ctx.translate(x,y);ctx.rotate(angle);let hull=[[-64,-3],[-52,-18],[-26,-22],[38,-20],[63,-5],[62,5],[44,19],[-30,22],[-53,16]];shadowPoly(hull,'#34261b',11,5,7);poly(hull,'#82583a','#33271e',2);poly([[-56,-3],[-47,-14],[-22,-17],[36,-15],[54,-3],[44,13],[-30,16],[-46,11]],'#ad8b5d','#cdb388',1);ctx.save();ctx.beginPath();ctx.moveTo(-56,-3);ctx.lineTo(-47,-14);ctx.lineTo(-22,-17);ctx.lineTo(36,-15);ctx.lineTo(54,-3);ctx.lineTo(44,13);ctx.lineTo(-30,16);ctx.lineTo(-46,11);ctx.closePath();ctx.clip();for(let yy=-18;yy<=16;yy+=3)line([[-57,yy],[56,yy]],.8,'#59452d8c');for(let xx=-45;xx<55;xx+=11)line([[xx,-17],[xx,16]],.6,'#54402b4d');ctx.restore();rect(31,-12,15,24,'#6f4b31','#39291f',2);rect(-37,-10,12,20,'#664831','#39291f',2);for(let i=-22;i<31;i+=13){rect(i,-22,7,4,'#302e27',null,1);rect(i,18,7,4,'#302e27',null,1)}for(let xx of [-20,17]){circle(xx,0,4,'#382c21');line([[xx,-31],[xx,31]],2,'#9f8054');poly([[xx-4,-29],[xx-19,-11],[xx-15,11],[xx-4,29]],'#d0c7a7','#8f886f',1);line([[xx-13,-12],[xx-13,12]],.8,'#998e71');line([[xx-4,-28],[xx+14,0],[xx-4,28]],.65,'#c4a777')}line([[-62,0],[-77,0]],2,'#b99e70');ctx.restore()}
-function buildMap(){let original=ctx;mapArt=document.createElement('canvas');mapArt.width=1000;mapArt.height=640;ctx=mapArt.getContext('2d');rng=92482;
-// Outdoor vegetation and fine sand/gravel ground, with a roofless show building.
-textureRect(0,0,1000,640,'#726e52',['#777650','#626d4a','#83805a','#666c4b','#928463'],8);
-for(let i=0;i<4800;i++){let x=rnd()*1000,y=rnd()*640;circle(x,y,.3+rnd()*1.4,['#aaa67d35','#273c2637','#c0b18b30'][i%3])}
-paving(43,34,914,573);rect(24,18,955,607,'#343930aa','#83816b',10);
-textureRect(35,29,931,585,'#55594c',['#595b4e','#626354','#515548','#6f6a58','#444c41'],10);
-for(let i=0;i<160;i++){let x=40+rnd()*915,y=35+rnd()*565;line([[x,y],[x+3+rnd()*11,y+rnd()*2]],.6,'#9b987342')}
-// Separate cavern, harbour and village floors, subtly lit set pieces.
-textureRect(290,117,152,154,'#343b33',['#40463a','#323b33','#4c5043','#59594a'],6);
-textureRect(520,175,286,128,'#3f524c',['#334943','#40564e','#4e5c50','#41544b'],9);
-paving(574,337,130,147);paving(695,28,232,98);
-wall(31,24,939,7);wall(31,24,7,583);wall(963,24,7,592);wall(31,610,939,7);
-// Channel: stone banks, sloped wet edges, layered deep blue-green water.
-ctx.save();ctx.shadowColor='#030806c9';ctx.shadowBlur=10;ctx.shadowOffsetX=4;ctx.shadowOffsetY=5;line(route,79,'#282e28');ctx.restore();line(route,75,'#827e66');line(route,67,'#4f5247');line(route,61,'#182f30');line(route,55,'#25484b');line(route,45,'#31595b');line(route,31,'#385e60');
-// Water ripples and masonry following the precise simulated channel.
-for(let d=0;d<total;d+=8){let p=pointAt(d),nx=Math.sin(p.angle),ny=-Math.cos(p.angle),tx=Math.cos(p.angle),ty=Math.sin(p.angle);for(let side of [-1,1]){let o=34*side,x=p.x+nx*o,y=p.y+ny*o;line([[x-tx*3,y-ty*3],[x+tx*3,y+ty*3]],2,['#aea082','#777561','#8d856e'][Math.floor(rnd()*3)]);if(rnd()>.25)line([[x-nx*2,y-ny*2],[x+nx*2,y+ny*2]],.8,'#34392d')}
-for(let i=0;i<2;i++){let o=(rnd()-.5)*44,x=p.x+nx*o,y=p.y+ny*o,l=2+rnd()*9;line([[x-tx*l,y-ty*l],[x+tx*l,y+ty*l]],.45+rnd()*.6,rnd()>.55?'#94beb15e':'#182e2e5c')}}
-// The entrance courtyard and roofless queue: hand-laid pavers and rails.
-paving(39,190,183,259);wall(39,190,185,8);wall(39,190,7,263);wall(216,190,8,27);
-paving(13,581,90,25);line(queuePath,19,'#443f30');line(queuePath,15,'#a59373');
-for(let i=0;i<queuePath.length-1;i++){let a=queuePath[i],b=queuePath[i+1],dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy);for(let t=0;t<len;t+=8){let x=a[0]+dx*t/len,y=a[1]+dy*t/len;line([[x-dy/len*7,y+dx/len*7],[x+dy/len*7,y-dx/len*7]],.65,'#675b466b')}if(i>1){let nx=-dy/len*9,ny=dx/len*9;line([[a[0]+nx,a[1]+ny],[b[0]+nx,b[1]+ny]],1.4,'#61523d');for(let t=4;t<len;t+=18){circle(a[0]+nx+dx*t/len,a[1]+ny+dy*t/len,1.8,'#d6b788')}}}
-for(let y=235;y<420;y+=50){lantern(44,y);lantern(216,y)}
-// Service courtyard above the queue; fictional cutaway building and landscape.
-paving(44,39,205,124);wall(44,39,206,8);wall(44,39,7,124);wall(44,155,206,7);
-roof(67,52,49,65,0);roof(176,58,49,60,1);paving(123,57,45,84);
-for(let i=0;i<5;i++){crate(130+i%2*13,70+i*10,9);barrel(153,72+i*10,3)}lantern(148,148);
-paving(38,470,155,109);wall(38,470,14,7);wall(78,470,115,7);wall(186,470,7,109);
-roof(78,488,56,53,0);roof(143,502,30,31,2);
-// The rocky grotto: shadows, layered formations, a small sandbar.
-for(let i=0;i<38;i++){let x=330+rnd()*92,y=154+rnd()*85;rock(x,y,5+rnd()*12)}
-for(let i=0;i<9;i++){let x=310+rnd()*30,y=145+rnd()*60;rock(x,y,4+rnd()*8)}
-poly([[350,237],[374,228],[404,233],[418,249],[387,257],[353,250]],'#9b8964','#5f5844',1);
-crate(374,238,9);barrel(388,245,4);lantern(356,210);
-// Set the harbour basin apart from the main navigable waterway.
-rect(534,193,262,102,'#333b31','#747d66',12);rect(540,199,250,90,'#34585a','#222d29',9);
-for(let i=0;i<230;i++){let x=546+rnd()*237,y=203+rnd()*81;line([[x,y],[x+2+rnd()*10,y+.5]],.65,rnd()>.5?'#71938e59':'#203b3b7a')}
-pirateShip(668,247,-.16);wood(545,204,15,76,true);for(let i=0;i<4;i++)barrel(551,216+i*16,3);lantern(551,270);
-// An extra cutaway quayside set: market sheds, cobbles and timber cargo.
-paving(294,338,150,74);wall(294,339,150,6);wall(294,339,6,72);
-roof(308,351,40,45,0);roof(361,351,41,45,2);
-wood(408,354,26,40);for(let i=0;i<4;i++){crate(411+i%2*9,360+i*7,7);barrel(421,390+i%2*4,3)}
-lantern(354,380);lantern(435,400);
-paving(438,524,247,21);wall(438,524,247,5);for(let i=0;i<12;i++){if(i%3===0)crate(446+i*18,532,8);else barrel(450+i*18,536,4)}
-// Village scenery, narrow alleyways, market crates and warm lights.
-wall(579,338,125,6);
-roof(586,352,28,37,0);roof(620,350,32,34,1);roof(662,351,31,35,2);roof(585,410,35,35,1);roof(642,417,30,33,0);
-paving(623,391,24,26);crate(627,393,8);crate(641,400,7);barrel(631,408);lantern(618,390);lantern(663,398);lantern(624,453);
-// Fort: thick stone walls, crenellations and an inner tiled yard.
-paving(695,29,234,95);wall(702,35,217,14);wall(702,35,14,87);wall(905,35,14,87);wall(702,108,72,14);wall(850,108,69,14);for(let x=704;x<917;x+=19){wall(x,31,10,9);wall(x,116,10,7)}
-roof(734,58,52,38,1);roof(852,62,41,32,0);for(let i=0;i<5;i++){crate(800+i%2*10,58+i*8,7);barrel(826+i%2*7,59+i*8,3)}lantern(812,109);
-// Docks form the real game positions. Timber planks and bollards.
-wood(251,433,176,24,true);wood(764,473,130,25,true);
-for(let x=260;x<426;x+=29){circle(x,455,2.9,'#332c20');circle(x,454,1.8,'#bd9965')}
-for(let x=770;x<893;x+=25){circle(x,496,2.9,'#332c20');circle(x,495,1.8,'#bd9965')}
-for(let i=0;i<4;i++){crate(260+i*11,430,8);barrel(779+i*11,470,3)}
-line([[890,490],[940,455],[940,375]],21,'#3b3d31');line([[890,490],[940,455],[940,375]],16,'#ae9b78');line([[890,490],[940,455],[940,375]],1,'#78684c');
-for(let y=386;y<450;y+=8)line([[932,y],[948,y]],.8,'#817352');wall(928,365,24,7);lantern(941,378);
-// Plants, rocks, crates outside the travel lanes. Every prop is generated.
-for(let p of [[54,128,.75],[239,138,.8],[50,150,.8],[194,143,.62],[255,63,.9],[295,51,.8],[925,65,.8],[948,99,.75],[951,264,.8],[949,325,.9],[45,528,.65],[145,550,.7],[153,545,.5],[179,580,1.1],[508,372,.53]]){if(p[0]===508)continue;palm(...p)}
-for(let p of [[84,128,6],[105,137,7],[167,149,5],[227,105,5],[248,102,7],[90,475,6],[74,490,7],[138,506,6],[930,315,6],[949,335,5]])rock(...p);
-for(let i=0;i<13;i++){let x=121+(i%4)*12,y=84+Math.floor(i/4)*10;crate(x,y,6)}
-// Additional scenic architecture and low amber lighting for the cutaway.
-wall(74,158,110,5);wall(53,185,120,4);
-for(let j=0;j<6;j++){let x=280+j*12,y=411;barrel(x,y,3);if(j%2===0)crate(x+4,y-8,6)}
-for(let y=310;y<442;y+=24){if(y<360||y>397){crate(914,y,8);barrel(924,y+4,3)}}
-for(let j=0;j<8;j++){let x=543+(j%4)*20,y=162+Math.floor(j/4)*9;crate(x,y,7)}
-for(let j=0;j<5;j++){let x=301+j*17;rock(x,250,7);if(j%2===0)lantern(x,246)}
-for(let j=0;j<6;j++){let x=720+j*13;barrel(x,288,3)}
-// Uneven lighting in the interior, with localized spill at the docks and sets.
-let caveShade=ctx.createRadialGradient(369,198,12,369,198,88);caveShade.addColorStop(0,'#07130f65');caveShade.addColorStop(1,'#07130f00');circle(369,198,88,caveShade);
-for(let p of [[345,446],[825,485],[650,245],[132,216],[132,411],[801,72],[364,375]]){let g=ctx.createRadialGradient(p[0],p[1],0,p[0],p[1],28);g.addColorStop(0,'#e9bc7c26');g.addColorStop(1,'#e9bc7c00');circle(p[0],p[1],28,g)}
-// Readable unobtrusive map labels, deliberately not an actual facility plan.
-plaque('COURTYARD',134,153);plaque('QUEUE',130,181);plaque('ENTRANCE',64,608);plaque('BOARDING DOCK',339,420);plaque('MARKET SET',367,335);plaque('CAVERN',374,183);plaque('DESCENT',458,278);plaque('PRIVATEER BAY',670,282);plaque('HARBOR VILLAGE',640,472);plaque('FORT',812,23);plaque('DISEMBARK',828,463);plaque('EXIT',941,365);plaque('BOAT RETURN',586,611);
-// A restrained grain and ambient shadow layer brings the materials together.
-for(let i=0;i<90000;i++){let x=rnd()*1000,y=rnd()*640;ctx.fillStyle=i%2?'#dfd5b213':'#11161315';ctx.fillRect(x,y,.55+rnd(),.55+rnd())}
-let vignette=ctx.createRadialGradient(510,320,220,510,320,610);vignette.addColorStop(0,'#10180d00');vignette.addColorStop(1,'#11180f70');ctx.fillStyle=vignette;ctx.fillRect(0,0,1000,640);
-ctx=original}
+// ParkOps scenic cutaway, original artwork. All positions are in simulation coordinates.
+function buildMap(){
+ const original=ctx;mapArt=document.createElement('canvas');mapArt.width=2000;mapArt.height=1280;ctx=mapArt.getContext('2d');ctx.scale(2,2);rng=821943;
+ const xy=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h)};
+ const mix=(a,b,t)=>'#'+[0,1,2].map(i=>Math.round(parseInt(a.slice(1+i*2,3+i*2),16)*(1-t)+parseInt(b.slice(1+i*2,3+i*2),16)*t).toString(16).padStart(2,'0')).join('');
+ const shape=(p,c)=>poly(p,c);
+ const path=(p)=>{ctx.beginPath();p.forEach((v,i)=>i?ctx.lineTo(...v):ctx.moveTo(...v));ctx.closePath()};
+ const shadow=(p,c,ox=4,oy=7)=>{ctx.save();ctx.shadowColor='#080b0bd0';ctx.shadowBlur=10;ctx.shadowOffsetX=ox;ctx.shadowOffsetY=oy;shape(p,c);ctx.restore()};
+ function grain(p,base,light,dark,n=4500){ctx.save();path(p);ctx.clip();shape(p,base);let xs=p.map(a=>a[0]),ys=p.map(a=>a[1]),x=Math.min(...xs),y=Math.min(...ys),w=Math.max(...xs)-x,h=Math.max(...ys)-y;for(let i=0;i<n;i++){let xx=x+rnd()*w,yy=y+rnd()*h;ctx.globalAlpha=.07+rnd()*.25;xy(xx,yy,.5+rnd()*3,.5+rnd()*2,rnd()>.55?light:dark)}ctx.restore()}
+ const box=(x,y,w,h)=>[[x,y],[x+w,y],[x+w,y+h],[x,y+h]];
+ function floor(x,y,w,h,base='#9b8060',size=10){ctx.save();path(box(x,y,w,h));ctx.clip();xy(x,y,w,h,'#453f33');for(let j=0;j<h/size+1;j++)for(let i=-1;i<w/(size*1.55)+1;i++){let xx=x+i*size*1.55+(j%2)*size*.77,yy=y+j*size;let c=mix(base,rnd()>.5?'#d7c6a2':'#494439',rnd()*.28);xy(xx+0.45,yy+0.4,size*1.55-0.9,size-.8,c);xy(xx+1,yy+1,size*1.55-2,.6,'#f0d7b144');xy(xx+1,yy+size-1,size*1.55-2,.6,'#221c2455');}ctx.restore()}
+ function wallSegment(a,b,th=8,stone='#8e8881'){let dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy),nx=-dy/l*th/2,ny=dx/l*th/2;let p=[[a[0]+nx,a[1]+ny],[b[0]+nx,b[1]+ny],[b[0]-nx,b[1]-ny],[a[0]-nx,a[1]-ny]];shadow(p,'#242827',3,5);for(let d=0;d<l;d+=10){let e=Math.min(l,d+9),f=(v,o)=>[a[0]+dx/l*v+nx*o,a[1]+dy/l*v+ny*o];shape([f(d,1),f(e,1),f(e,-1),f(d,-1)],mix(stone,rnd()>.5?'#d5c1a2':'#47484b',rnd()*.24));}line([p[0],p[1]],1.3,'#d6c5ac77');line([p[2],p[3]],1.8,'#252b2c');}
+ function walls(points,th=8,c){for(let i=1;i<points.length;i++)wallSegment(points[i-1],points[i],th,c)}
+ function light(x,y,r,color='#f8aa52'){let g=ctx.createRadialGradient(x,y,1,x,y,r);g.addColorStop(0,color+'8a');g.addColorStop(.3,color+'29');g.addColorStop(1,color+'00');circle(x,y,r,g);circle(x,y,1.8,'#fff2b1')}
+ function tree(x,y,r){ctx.save();ctx.shadowColor='#0d191ab8';ctx.shadowOffsetX=r*.37;ctx.shadowOffsetY=r*.48;ctx.shadowBlur=r*.48;circle(x,y,r*.75,'#152c29');ctx.restore();for(let k=0;k<12;k++){let a=k*2.399,rr=r*(.15+.53*rnd()),xx=x+Math.cos(a)*rr,yy=y+Math.sin(a)*rr,sz=r*(.35+rnd()*.24);let g=ctx.createRadialGradient(xx-sz*.28,yy-sz*.33,0,xx,yy,sz);g.addColorStop(0,['#a2a66a','#87944e','#a1a762'][k%3]);g.addColorStop(.4,['#697c45','#73804b','#647847'][k%3]);g.addColorStop(1,'#203b2b');circle(xx,yy,sz,g);for(let z=0;z<12;z++){let ang=rnd()*Math.PI*2,rad=rnd()*sz*.8;circle(xx+Math.cos(ang)*rad,yy+Math.sin(ang)*rad,.3+rnd()*.9,'#c0bc7750')}}}
+ function foliage(x,y,w,h,n){for(let i=0;i<n;i++)tree(x+rnd()*w,y+rnd()*h,6+rnd()*14)}
+ function boulder(x,y,r){let q=[];for(let j=0;j<8;j++){let a=j*Math.PI/4,rr=r*(.8+rnd()*.35);q.push([x+Math.cos(a)*rr,y+Math.sin(a)*rr*.78]);}shadow(q,'#22282a',3,4);let summit=[x-r*.18,y-r*.22];for(let j=0;j<8;j++)shape([q[j],q[(j+1)%8],summit],mix('#88847c','#282e32',(j+1)%8/9));line([q[4],q[5],q[6]],.8,'#c4b9a178');}
+ function timber(x,y,w,h){wood(x,y,w,h,true);for(let i=0;i<w;i+=10){circle(x+i+2,y+2,.75,'#372e22');circle(x+i+2,y+h-2,.75,'#372e22')}}
+ function building(x,y,w,h,kind=0){let base=['#ac7653','#9c977e','#777e74'][kind%3];shadow(box(x-3,y-2,w+6,h+6),'#242926',4,6);floor(x,y,w,h,base,5);walls([[x,y],[x+w,y],[x+w,y+h],[x,y+h],[x,y]],4,'#b5a88c');if(w>25){wallSegment([x+w*.57,y],[x+w*.57,y+h*.63],3,'#c1b197');wallSegment([x,y+h*.63],[x+w*.35,y+h*.63],3,'#c1b197');}for(let j=0;j<5;j++){let xx=x+4+rnd()*(w-8),yy=y+4+rnd()*(h-8);crate(xx,yy,4+rnd()*3)}light(x+w*.28,y+h*.28,12)}
+ function tileRoof(x,y,w,h,c='#a46b4f'){shadow(box(x,y,w,h),'#2d2725',3,5);for(let j=0;j<h;j+=3){for(let i=0;i<w;i+=5){let shade=i<w/2?mix(c,'#d8b189',.16+rnd()*.24):mix(c,'#463d3d',.27+rnd()*.26);xy(x+i,y+j,4.7,2.7,shade);xy(x+i,y+j+2.4,4.7,.4,'#3f292c99')}}line([[x+w/2,y],[x+w/2,y+h]],2,'#bda17c');}
+ function room(p,base){shadow(p,'#2b2d30',4,5);grain(p,base,'#c6ad8c','#181c1e',8500)}
+ // Ground is a landscaped exterior with a distinct roofless show building footprint.
+ grain(box(0,0,1000,640),'#a18c6b','#e5c9a2','#645d4d',42000);
+ foliage(0,0,32,640,67);foliage(34,0,935,18,82);foliage(973,12,27,620,60);foliage(22,616,950,24,78);
+ ctx.save();ctx.shadowColor='#161d18cc';ctx.shadowBlur=13;ctx.shadowOffsetX=5;ctx.shadowOffsetY=8;
+ const footprint=[[232,35],[973,35],[973,602],[204,602],[204,465],[228,465]];
+ shape(footprint,'#343434');ctx.restore();
+ // Four visually different large, exposed scenic chambers.
+ room([[232,38],[490,38],[490,311],[232,311]],'#3b4448');
+ room([[490,38],[973,38],[973,324],[490,324]],'#53504a');
+ room([[230,311],[553,311],[553,600],[230,600]],'#564337');
+ room([[553,324],[973,324],[973,600],[553,600]],'#4c4539');
+ // Irregular outer rock walls, and deeply shadowed service corridors.
+ for(let i=0;i<65;i++)boulder(244+rnd()*238,46+rnd()*28,8+rnd()*14);
+ for(let i=0;i<27;i++)boulder(236+rnd()*19,90+rnd()*218,7+rnd()*12);
+ walls([[232,35],[973,35],[973,600],[210,600],[210,470]],12,'#8e8c81');
+ walls([[485,39],[485,76]],10);walls([[485,142],[485,282]],11);walls([[564,325],[973,325]],10);
+ walls([[239,312],[317,312]],10);walls([[545,313],[545,544]],9);
+ // Exterior plaza: pale stone, ochre sand, tall shade trees, tiled canopy.
+ floor(32,44,178,129,'#bd9c73',9);tileRoof(48,61,45,68,'#a46a4a');tileRoof(151,57,43,67,'#99634b');floor(100,52,44,98,'#c5ae84',7);
+ for(let i=0;i<12;i++)crate(104+i%3*10,73+Math.floor(i/3)*10,7);
+ floor(36,190,186,260,'#bda486',8);walls([[37,450],[37,190],[219,190],[219,213]],7,'#d1b28a');
+ floor(47,447,152,132,'#ba9b6e',8);tileRoof(85,478,51,61,'#ab6e52');tileRoof(144,495,38,37,'#7d7966');
+ foliage(35,157,163,15,11);foliage(37,555,155,27,15);tree(181,463,14);
+ // A coastal cave with sculptural ledges instead of flat rock icons.
+ for(let i=0;i<95;i++){let x=335+rnd()*100,y=148+rnd()*121;boulder(x,y,4+rnd()*13)}
+ for(let i=0;i<20;i++)boulder(455+rnd()*25,145+rnd()*115,7+rnd()*11);
+ floor(357,190,37,31,'#9a8d77',7);crate(368,198,9);barrel(382,210,4);light(379,207,26,'#7cb7c2');
+ // Large ship scene with irregular broad lagoon rather than a separate outlined rectangle.
+ const lagoon=[[528,177],[570,151],[639,166],[697,180],[756,171],[799,188],[813,237],[789,293],[716,308],[641,308],[570,285],[526,245]];
+ shadow(lagoon,'#1b272b',3,4);grain(lagoon,'#143b49','#8bc6c1','#0c1c30',7000);
+ ctx.save();path(lagoon);ctx.clip();for(let i=0;i<180;i++){let x=526+rnd()*290,y=151+rnd()*160;line([[x,y],[x+4+rnd()*19,y+rnd()*1.5]],.6,'#65aaa33d')}ctx.restore();
+ // Fortified seafront, roofless interiors, steps and courtyards.
+ floor(690,42,245,77,'#ab9a85',7);walls([[696,118],[696,43],[929,43],[929,118],[861,118]],12,'#a69c8b');walls([[696,118],[770,118]],11,'#a69c8b');
+ building(720,58,46,46,1);building(861,58,45,42,1);floor(774,59,80,43,'#a08365',7);
+ for(let i=0;i<8;i++){barrel(788+i*6,67,3);crate(785+i*7,91,5)}
+ for(let i=0;i<10;i++){xy(700+i*22,40,9,6,'#e0cfb0');xy(700+i*22,47,9,1,'#55534b')}
+ // Contiguous harborside village with streets and cutaway shops rather than freestanding rectangles.
+ floor(290,330,155,90,'#b39b75',7);building(298,337,36,53,0);building(339,337,38,33,1);building(384,337,51,46,0);tileRoof(335,385,43,26,'#8c684d');timber(391,390,44,22);
+ floor(574,340,133,134,'#c0a27c',8);building(579,346,33,40,0);building(618,346,36,40,1);building(661,346,37,38,2);building(579,407,42,42,1);building(649,407,41,36,0);
+ floor(439,526,247,24,'#b7a07c',7);walls([[440,524],[685,524]],5,'#837b6b');
+ // Expand the set dressing with open-roof warehouses, rigging and winding stone alleys.
+ floor(504,43,161,33,'#a09178',6);building(509,46,41,26,1);building(557,46,42,26,0);building(607,46,53,26,2);
+ floor(794,357,148,86,'#8a816f',7);building(809,359,39,46,1);building(857,360,58,36,0);tileRoof(862,404,53,24,'#785c4b');
+ for(let i=0;i<8;i++){barrel(825+i*11,431,3);crate(827+i*10,417,5)}
+ // Roofless warehouse bays, benches, rigging, stone recesses, and warm pools of light.
+ floor(537,158,82,36,'#8d7d66',6);building(543,163,32,26,1);building(580,163,35,24,0);
+ floor(454,536,200,18,'#b09777',6);
+ for(let i=0;i<10;i++){let x=456+i*19;crate(x,539,7);barrel(x+10,546,3)}
+ // Channel: variable width sculpted bank with water that exactly follows the live boat coordinates.
+ function bank(d,side){let p=pointAt(d);let w=29+4*Math.sin(d*.017)+3*Math.sin(d*.065+side*3);if(p.x>540&&p.y<320)w+=5;return [p.x+Math.sin(p.angle)*w*side,p.y-Math.cos(p.angle)*w*side]}
+ const left=[],right=[];for(let d=0;d<total;d+=3){left.push(bank(d,1));right.push(bank(d,-1))}const canal=left.concat(right.reverse());
+ // Draw broad water first, then a winding irregular shore. Even-odd rule keeps the interior island intact.
+ ctx.save();ctx.shadowColor='#0a141ecc';ctx.shadowBlur=9;ctx.shadowOffsetY=5;line(route,72,'#303937');ctx.restore();
+ line(route,65,'#958b72');
+ ctx.save();ctx.beginPath();left.forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p));ctx.closePath();right.forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p));ctx.closePath();ctx.fillStyle='#163b48';ctx.fill('evenodd');ctx.restore();
+ // Realistic directional water shimmer and wet edge lines.
+ for(let d=0;d<total;d+=2.4){let p=pointAt(d),nx=Math.sin(p.angle),ny=-Math.cos(p.angle),tx=Math.cos(p.angle),ty=Math.sin(p.angle);for(let k=0;k<3;k++){let off=(rnd()-.5)*46,xx=p.x+nx*off,yy=p.y+ny*off,l=2+rnd()*8;line([[xx-tx*l,yy-ty*l],[xx+tx*l,yy+ty*l]],.35+rnd()*.8,['#94c4b81c','#18303b44','#548c9c34','#91b5a626'][k%4])}if(Math.floor(d/2.4)%3===0)for(let s of [-1,1]){let a=bank(d,s),b=bank(d+3,s);line([a,b],1.8,'#a9ae8d88');let o=2+rnd()*2;line([[a[0]+nx*o*s,a[1]+ny*o*s],[b[0]+nx*o*s,b[1]+ny*o*s]],2.3,'#4b4c43')}}
+ // Bridge-like structural portals frame the passages without obscuring boats.
+ for(let [x,y] of [[492,111],[542,346],[759,336],[241,532]]){for(let s of [-1,1]){let yy=y+s*34;shadow(box(x-5,yy-4,10,8),'#6c6d65',2,4);xy(x-5,yy-4,10,2,'#b7aa8c')}}
+ // Stage ship lies inside the broad lagoon, not on the ride path.
+ pirateShip(667,246,-.15);timber(545,205,15,72);light(559,218,24,'#ffba69');light(767,274,28,'#ed9b54');
+ // Main load and unload platforms: timber with marked edges and working clearances.
+ timber(251,432,176,28);timber(764,470,131,29);
+ for(let x=259;x<426;x+=13){xy(x,456,8,2,'#ddc18c');if(x%3===1)circle(x,434,2,'#39382e')}
+ for(let x=769;x<894;x+=13){xy(x,495,8,2,'#ddc18c')}
+ floor(234,422,190,10,'#8d8470',5);
+ // Queue is a real walkable courtyard with metal rails and small entrance structure.
+ line(queuePath,17,'#75644c');line(queuePath,13,'#c6b38e');for(let i=0;i<queuePath.length-1;i++){let a=queuePath[i],b=queuePath[i+1],dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy);if(i>1){for(let s of [-1,1]){let nx=-dy/l*9*s,ny=dx/l*9*s;line([[a[0]+nx,a[1]+ny],[b[0]+nx,b[1]+ny]],1.2,'#62584c');line([[a[0]+nx+1,a[1]+ny+1],[b[0]+nx+1,b[1]+ny+1]],.55,'#e0c29a');for(let d=6;d<l;d+=18)circle(a[0]+nx+dx/l*d,a[1]+ny+dy/l*d,1.3,'#403e3c')}}}
+ line([[890,490],[940,455],[940,375]],19,'#55524b');line([[890,490],[940,455],[940,375]],14,'#b4a588');walls([[952,371],[952,452]],5,'#a4a08d');
+ for(let i=0;i<7;i++){crate(452+i*24,532,6);barrel(460+i*24,539,3)}
+ // Controlled theatrical lighting & shadow rather than a uniform flat map.
+ let dark=ctx.createRadialGradient(374,205,32,374,205,145);dark.addColorStop(0,'#0e152533');dark.addColorStop(1,'#15162182');ctx.save();let soft=ctx.createRadialGradient(370,195,20,370,195,170);soft.addColorStop(0,'#0e152519');soft.addColorStop(.7,'#0e15254b');soft.addColorStop(1,'#0e152500');circle(370,195,170,soft);ctx.restore();
+ for(let [x,y,r,c] of [[530,55,23,'#ffbd82'],[580,57,22,'#ffc382'],[830,382,32,'#ffbd82'],[883,380,27,'#ffc382'],[896,421,20,'#ffad62'],[365,174,42,'#86b9c3'],[415,244,35,'#77a6bb'],[640,225,40,'#b39a71'],[808,75,43,'#ffad62'],[318,352,28,'#ffb35c'],[409,397,23,'#ffb35c'],[616,390,32,'#ffb35c'],[680,404,25,'#ff9c53'],[331,443,40,'#ffe1a1'],[826,484,38,'#ffe0a2'],[41,209,17,'#ffd39a'],[213,420,17,'#ffd39a']])light(x,y,r,c);
+ // Small labels at the edges of scenes, not across the water.
+ plaque('ENTRANCE',64,591);plaque('QUEUE',129,181);plaque('EMBARK',336,417);plaque('GROTTO',386,136);plaque('SHIP LAGOON',665,190);plaque('FORT',812,53);plaque('VILLAGE',639,455);plaque('EXIT',942,368);plaque('DISEMBARK',832,462);plaque('RETURN CHANNEL',601,609);
+ ctx=original;
+}
+
 function guestDot(x,y,color,small=false){ctx.save();ctx.translate(x,y);ctx.fillStyle='#101910a0';ctx.beginPath();ctx.ellipse(1,1,small?2:2.9,small?1.6:2,0,0,Math.PI*2);ctx.fill();ctx.fillStyle=color;ctx.beginPath();ctx.ellipse(0,0,small?1.7:2.5,small?1.6:2.3,0,0,Math.PI*2);ctx.fill();circle(-.5,-1,small?.7:1.1,'#e4b796');ctx.restore()}
 function drawBoat(b){let p=pointAt(b.d);ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.angle);ctx.save();ctx.shadowColor='#101b1a88';ctx.shadowBlur=5;ctx.shadowOffsetY=3;poly([[-25,-1],[-20,-10],[17,-10],[27,-3],[27,3],[17,10],[-20,10]],'#58412d','#1b2924',1.5);ctx.restore();poly([[-21,-1],[-16,-7],[16,-7],[22,0],[16,7],[-16,7]],'#b99461','#d9ba88',1);
 for(let i=0;i<5;i++){let x=-15+i*7.5;rect(x,-7,3,14,'#755838','#4b3929',.8);ctx.fillStyle='#cdad78';ctx.fillRect(x,-6.5,1,13)}
 for(let i=0;i<b.passengers.length;i++)guestDot(-13+(Math.floor(i/4))*7,-5+(i%4)*3.4,b.passengers[i].color,true);
 line([[-20,-8],[15,-8]],1.4,'#d8b780');line([[-20,8],[15,8]],1.1,'#c2a472');circle(20,0,2,b.state==='Boarding'?'#91d9b3':'#e1b77c');ctx.restore();ctx.font='bold 10px system-ui';let w=ctx.measureText('B'+b.id).width+8;rect(p.x-w/2,p.y-25,w,13,'#172420dc',null,2);label('B'+b.id,p.x,p.y-15,'#f4ecd8',10)}
-function draw(){if(!mapArt)buildMap();ctx.drawImage(mapArt,0,0);
+function draw(){if(!mapArt)buildMap();ctx.drawImage(mapArt,0,0,1000,640);
 for(let i=0;i<45;i++){let p=pointAt((i*total/45+elapsed*9)%total),off=Math.sin(i*4.83)*18,nx=Math.sin(p.angle),ny=-Math.cos(p.angle);ctx.save();ctx.translate(p.x+nx*off,p.y+ny*off);ctx.rotate(p.angle);line([[-6,-1],[-2,0],[5,-1]],.9,'#a3ccc743');ctx.restore()}
 for(const g of guests){let p=qPoint(g.d);guestDot(p.x+((g.id%3)-1)*2,p.y+((g.id%5)-2)*1.4,g.color)}
 for(const g of exiting){if(g.t<0)continue;let t=g.t/20;guestDot(g.x+50*Math.min(1,t*2),g.y-115*t,g.color)}
@@ -204,3 +226,4 @@ document.addEventListener('keydown',e=>{if(!running||/INPUT|SELECT|TEXTAREA/.tes
 </script>
 <script src="simulator-console.js"></script>
 </body></html>
+
