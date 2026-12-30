@@ -61,3 +61,124 @@ body.ops-mode header{height:45px;padding:0 18px;background:#12191c;border-color:
 @media(min-width:781px) and (min-height:500px){.ops-mode .ops-main{min-height:0}.ops-mode .console{max-height:calc(100dvh - 118px);overflow:auto;scrollbar-width:thin}.ops-mode .ops-map{align-self:stretch}.ops-mode .map-panel{position:sticky;top:0}}
 @media(max-width:780px){.ops-mode #game{padding:7px}.ops-mode header{padding:0 9px}.ops-mode .game-title{flex-wrap:wrap}.ops-mode .game-title h1{font-size:17px}.ops-mode .ops-main{grid-template-columns:1fr;gap:6px}.ops-mode .ops-map{position:sticky;top:0;z-index:2;background:#0a1010}.ops-mode .console{padding:6px}.ops-mode .console-zone{padding:9px}.ops-mode .push{width:55px;height:55px;border-width:4px}.ops-mode .control{padding:8px 4px}.ops-mode .control-name{font-size:11px}.ops-mode .readout{padding:8px;font-size:12px}.ops-mode .selector{width:80px;flex-basis:80px;grid-template-rows:31px 12px}.ops-mode .selector span:before{width:29px;height:23px;left:4px;top:3px}.ops-mode .selector input:checked+span:before{transform:translateX(40px)}.ops-mode .selector small{font-size:9px}.ops-mode .console-row{min-height:38px}.ops-mode .console-row label:not(.selector){font-size:11px}.ops-mode .tools button{min-height:38px}.ops-mode .metric b{font-size:19px}.ops-mode .ops-summary .metric span{font-size:8px}}
 @media(max-height:480px) and (orientation:landscape){.ops-mode .ops-main{grid-template-columns:minmax(0,1fr) minmax(225px,29%)}.ops-mode .console{max-height:calc(100dvh - 110px);overflow:auto}.ops-mode .ops-map{position:sticky;top:0}.ops-mode .push{width:34px;height:34px;border-width:3px}.ops-mode .console-zone{padding:4px}.ops-mode .control{padding:3px}.ops-mode .readout{padding:4px;font-size:9px}.ops-mode .map-wrap{max-height:calc(100dvh - 160px)!important}.ops-mode .map-bar,.ops-mode .legend{padding:3px 5px}.ops-mode .legend{font-size:8px}}
+
+/* v0.9.2: one fixed two-column simulator stage; no controls beneath the map. */
+body.ops-side-mode{overflow-x:hidden}
+.ops-mode.ops-side-mode #game{padding:8px 10px 4px;max-width:1920px}
+.ops-mode.ops-side-mode .game-title{margin:0 0 5px;min-height:28px;flex-wrap:nowrap}
+.ops-mode.ops-side-mode .game-title .tag{display:none}
+.ops-mode.ops-side-mode .game-title h1{font-size:18px}
+.ops-mode.ops-side-mode .game-title h1 .muted{font-size:10px!important}
+.ops-mode.ops-side-mode .ops-main{grid-template-columns:minmax(0,1fr) clamp(290px,29vw,410px);height:calc(100dvh - 106px);min-height:270px;align-items:stretch;gap:4px;padding:3px;overflow:hidden}
+.ops-mode.ops-side-mode .ops-map{position:relative;top:auto;z-index:auto;min-height:0;align-self:stretch;height:100%;gap:0;overflow:hidden}
+.ops-mode.ops-side-mode .map-panel{position:relative;top:auto;height:100%;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.ops-mode.ops-side-mode .map-bar{flex:0 0 auto}
+.ops-mode.ops-side-mode .map-wrap{flex:1 1 0;min-height:0;max-height:none!important;aspect-ratio:auto!important;height:auto!important;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.ops-mode.ops-side-mode #map{width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;display:block}
+.ops-mode.ops-side-mode .legend{flex:0 0 auto;flex-wrap:wrap;gap:4px 9px;padding:4px 6px}
+.ops-mode.ops-side-mode .console{height:100%;min-height:0;max-height:none;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;align-self:stretch;gap:4px;padding:4px}
+.ops-mode.ops-side-mode .console>*{flex-shrink:0}
+.ops-mode.ops-side-mode .ops-toolbar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;margin:0}
+.ops-mode.ops-side-mode .ops-toolbar button{min-width:0;min-height:29px;font-size:10px;padding:4px 2px;white-space:nowrap}
+.ops-mode.ops-side-mode .ops-summary{padding:4px;margin:0}
+.ops-mode.ops-side-mode .ops-summary .metrics{grid-template-columns:repeat(4,minmax(0,1fr));gap:2px}
+.ops-mode.ops-side-mode .ops-summary .metric{padding:3px 4px}
+.ops-mode.ops-side-mode .ops-summary .metric b{font-size:15px}
+.ops-mode.ops-side-mode .ops-summary .metric span{font-size:8px;line-height:1.1}
+.ops-mode.ops-side-mode .ops-details{padding:2px 6px}
+.ops-mode.ops-side-mode .ops-detail-content{grid-template-columns:1fr;min-width:0}
+.ops-mode.ops-side-mode .bottom{margin:5px 0 0}
+.ops-mode.ops-side-mode #game.fullscreen{padding:5px;max-width:none}
+.ops-mode.ops-side-mode #game.fullscreen .ops-main{height:calc(100dvh - 44px)}
+.ops-mode.ops-side-mode #game.fullscreen .bottom{display:none}
+@media(max-width:900px){.ops-mode.ops-side-mode .ops-main{grid-template-columns:minmax(0,1fr) minmax(225px,39vw)}}
+@media(max-width:560px) and (orientation:portrait){
+ .ops-mode.ops-side-mode #game{padding:4px}
+ .ops-mode.ops-side-mode header{height:35px;padding:0 8px}
+ .ops-mode.ops-side-mode header .tag{display:none}
+ .ops-mode.ops-side-mode .game-title h1{font-size:15px}
+ .ops-mode.ops-side-mode .game-title h1 .muted{display:none}
+ .ops-mode.ops-side-mode .ops-main{grid-template-columns:minmax(0,1fr) minmax(155px,48%);height:calc(100dvh - 78px);gap:2px;padding:2px}
+ .ops-mode.ops-side-mode .console{padding:2px;gap:3px}
+ .ops-mode.ops-side-mode .console-header{font-size:8px;min-height:22px;padding:3px}
+ .ops-mode.ops-side-mode .console-title{font-size:9px}
+ .ops-mode.ops-side-mode .console-zone{padding:5px 3px}
+ .ops-mode.ops-side-mode .control{padding:4px 1px;gap:2px}
+ .ops-mode.ops-side-mode .control-name{font-size:8px;line-height:10px;letter-spacing:0}
+ .ops-mode.ops-side-mode .push{width:36px;height:36px;border-width:3px}
+ .ops-mode.ops-side-mode .readout{font-size:9px;padding:4px}
+ .ops-mode.ops-side-mode .selector{width:48px;flex-basis:48px;grid-template-rows:20px 9px}
+ .ops-mode.ops-side-mode .selector span:before{width:18px;height:14px;left:2px;top:2px}
+ .ops-mode.ops-side-mode .selector input:checked+span:before{transform:translateX(23px)}
+ .ops-mode.ops-side-mode .selector small{font-size:7px}
+ .ops-mode.ops-side-mode .console-row{min-height:25px;gap:3px}
+ .ops-mode.ops-side-mode .console-row label:not(.selector),.ops-mode.ops-side-mode .unload-auto>label{font-size:8px}
+ .ops-mode.ops-side-mode .console input[type=range]{width:55px;min-width:0}
+ .ops-mode.ops-side-mode .ops-toolbar button{font-size:9px;min-height:31px}
+ .ops-mode.ops-side-mode .ops-summary .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .ops-mode.ops-side-mode .map-bar{flex-wrap:wrap;padding:3px;gap:3px}
+ .ops-mode.ops-side-mode .map-bar strong{white-space:normal;font-size:8px}
+ .ops-mode.ops-side-mode .legend{font-size:8px}
+ .ops-mode.ops-side-mode .key-hint{display:none}
+}
+@media(max-height:620px) and (orientation:landscape){
+ .ops-mode.ops-side-mode header{height:32px;padding:0 9px}
+ .ops-mode.ops-side-mode header .brand{font-size:17px}
+ .ops-mode.ops-side-mode header button,.ops-mode.ops-side-mode .back-link{min-height:24px;padding:3px 6px}
+ .ops-mode.ops-side-mode #game{padding:4px 5px}
+ .ops-mode.ops-side-mode .game-title{min-height:20px;margin:0 0 3px}
+ .ops-mode.ops-side-mode .game-title h1{font-size:14px}
+ .ops-mode.ops-side-mode .ops-main{grid-template-columns:minmax(0,1fr) clamp(260px,43%,450px);height:calc(100dvh - 67px);min-height:190px;gap:2px;padding:2px}
+ .ops-mode.ops-side-mode #game.fullscreen .ops-main{height:calc(100dvh - 32px)}
+ .ops-mode.ops-side-mode .console{gap:2px;padding:2px}
+ .ops-mode.ops-side-mode .console-header{font-size:8px;min-height:16px;padding:2px 4px}
+ .ops-mode.ops-side-mode .console-title{font-size:10px}
+ .ops-mode.ops-side-mode .ops-toolbar button{min-height:22px;padding:2px;font-size:9px}
+ .ops-mode.ops-side-mode .console-zone{padding:3px 4px;min-width:0}
+ .ops-mode.ops-side-mode .zone-title{font-size:9px;margin:0 0 2px;padding:0 2px}
+ .ops-mode.ops-side-mode .console-zone::before,.ops-mode.ops-side-mode .console-zone::after{display:none}
+ .ops-mode.ops-side-mode .console-row{min-height:18px;margin:1px 0;gap:3px}
+ .ops-mode.ops-side-mode .console-row label:not(.selector),.ops-mode.ops-side-mode .unload-auto>label{font-size:8px}
+ .ops-mode.ops-side-mode .state-text{font-size:8px;margin:0}
+ .ops-mode.ops-side-mode .readout{font-size:8px;padding:3px;line-height:1.1}
+ .ops-mode.ops-side-mode .control{padding:2px 1px;gap:1px}
+ .ops-mode.ops-side-mode .control-name{font-size:8px;line-height:9px}
+ .ops-mode.ops-side-mode .push{width:29px;height:29px;border-width:2px}
+ .ops-mode.ops-side-mode .control-key{font-size:8px;line-height:8px}
+ .ops-mode.ops-side-mode .control-key .lamp{width:6px;height:6px}
+ .ops-mode.ops-side-mode .selector{width:39px;flex-basis:39px;grid-template-rows:15px 7px;gap:1px}
+ .ops-mode.ops-side-mode .selector span:before{height:11px;width:15px;left:2px;top:1px}
+ .ops-mode.ops-side-mode .selector input:checked+span:before{transform:translateX(18px)}
+ .ops-mode.ops-side-mode .selector small{font-size:6px;line-height:7px}
+ .ops-mode.ops-side-mode .console input[type=range]{width:54px;min-width:0}
+ .ops-mode.ops-side-mode .console select{padding:2px 4px;font-size:10px}
+ .ops-mode.ops-side-mode .key-hint{display:none}
+ .ops-mode.ops-side-mode .ops-entrance,.ops-mode.ops-side-mode .ops-settings{display:flex;align-items:center;justify-content:space-between;gap:5px}
+ .ops-mode.ops-side-mode .ops-entrance .zone-title{display:none}
+ .ops-mode.ops-side-mode .ops-entrance .console-row,.ops-mode.ops-side-mode .ops-settings .console-row{flex:1}
+ .ops-mode.ops-side-mode #theaters{gap:2px}
+ .ops-mode.ops-side-mode .ops-theater{display:grid;grid-template-columns:minmax(65px,1fr) minmax(112px,1.9fr) 42px;grid-template-rows:14px 17px 5px;align-items:center;gap:1px 4px}
+ .ops-mode.ops-side-mode .ops-theater .zone-title{grid-column:1;grid-row:1}
+ .ops-mode.ops-side-mode .ops-theater .readout{grid-column:1;grid-row:2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .ops-mode.ops-side-mode .ops-theater .progress{grid-column:1;grid-row:3;margin:0;height:3px}
+ .ops-mode.ops-side-mode .ops-theater .theater-bank{grid-column:2;grid-row:1/4;margin:0;gap:3px}
+ .ops-mode.ops-side-mode .ops-theater .console-row{grid-column:3;grid-row:1/4;flex-direction:column;justify-content:center;gap:0;align-items:center}
+ .ops-mode.ops-side-mode .ops-theater .console-row>label:not(.selector){font-size:7px;white-space:nowrap}
+ .ops-mode.ops-side-mode .ops-theater .selector{flex-basis:auto}
+ .ops-mode.ops-side-mode .ops-theater .control{border:none;box-shadow:none;background:none}
+ .ops-mode.ops-side-mode .ops-theater .control-key{display:none}
+ .ops-mode.ops-side-mode .ops-theater .push{width:27px;height:27px}
+ .ops-mode.ops-side-mode .ops-boarding,.ops-mode.ops-side-mode .ops-unload{display:grid;grid-template-columns:minmax(0,1fr) minmax(113px,1.25fr);gap:3px;align-items:center}
+ .ops-mode.ops-side-mode .ops-boarding .zone-title,.ops-mode.ops-side-mode .ops-unload .zone-title{grid-column:1;grid-row:1}
+ .ops-mode.ops-side-mode .ops-boarding .readout,.ops-mode.ops-side-mode .ops-unload .readout{grid-column:1;grid-row:2}
+ .ops-mode.ops-side-mode .ops-boarding .progress{grid-column:1;grid-row:3;margin:0;height:3px}
+ .ops-mode.ops-side-mode .ops-boarding .button-bank,.ops-mode.ops-side-mode .ops-unload .unload-bank{grid-column:2;grid-row:1/4;margin:0;gap:3px}
+ .ops-mode.ops-side-mode .ops-boarding .console-row{grid-column:1/-1}
+ .ops-mode.ops-side-mode .ops-summary{padding:2px}
+ .ops-mode.ops-side-mode .ops-summary .metric{padding:2px 3px}
+ .ops-mode.ops-side-mode .ops-summary .metric b{font-size:12px}
+ .ops-mode.ops-side-mode .ops-summary .metric span{font-size:7px}
+ .ops-mode.ops-side-mode .ops-details{font-size:9px;padding:1px 4px}
+ .ops-mode.ops-side-mode .ops-details summary{min-height:14px}
+ .ops-mode.ops-side-mode .map-bar,.ops-mode.ops-side-mode .legend{font-size:8px;padding:3px 4px}
+}
