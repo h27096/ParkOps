@@ -16,7 +16,7 @@
 @media(max-width:900px){.side{grid-template-columns:1fr}.console{grid-row:auto}}@media(max-width:520px){.four{grid-template-columns:repeat(2,1fr)}}@media(max-height:480px) and (orientation:landscape){.mobile-mode .layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,.85fr);align-items:start}.mobile-mode .screen{max-width:none}.mobile-mode .map-wrap{max-height:none}.mobile-mode .map-panel{top:8px}}
 </style><link rel="stylesheet" href="simulator-console.css">
 </head>
-<body><header><div class="brand">Park<b>Ops</b></div><div class="tag">ATTRACTION SIMULATOR · v0.7</div><a href="index.html" class="back-link">← Attractions</a></header>
+<body><header><div class="brand">Park<b>Ops</b></div><div class="tag">ATTRACTION SIMULATOR · v0.9</div><a href="index.html" class="back-link">← Attractions</a></header>
 <main class="screen" id="game"><div class="game-title"><div><div class="tag">EPCOT / FLYING THEATER</div><h1>Soarin’ <span class="muted" style="font-size:12px">· inspired scenario</span></h1></div><div class="tools"><button id="pause">Ⅱ Pause</button><button id="expand">⛶ Expand</button><button id="reset">Restart</button></div></div>
 <div class="layout"><div><div class="map-panel"><div class="map-bar"><strong>Flight terminal overview</strong><span class="live" id="liveLabel">RUNNING</span><span class="muted" id="clock">00:00</span></div><div class="map-wrap"><canvas id="map" width="1100" height="680" aria-label="Original flying theater attraction cutaway with individual guests and three theaters"></canvas></div><div class="legend"><span><i style="background:#e5c18e"></i>Guests</span><span><i style="background:#7bccd4"></i>Boarding / ready</span><span><i style="background:#8bdba8"></i>Show playing</span><span><i style="background:#dfbd6c"></i>Awaiting release</span></div></div>
 <div class="panel stats-panel"><h3>Guest flow</h3><div class="metrics four"><div class="metric"><b id="queue">0</b><span>In queue</span></div><div class="metric"><b id="inside">0</b><span>In theaters</span></div><div class="metric"><b id="served">0</b><span>Completed</span></div><div class="metric"><b id="wait">0s</b><span>Oldest wait</span></div></div></div>
@@ -66,54 +66,80 @@ function cargo(c,x,y,w,h){rr(c,x+3,y+3,w,h,'#28373299',null,1);rr(c,x,y,w,h,'#85
 function pane(c,pts){line(c,pts,5,'#405d68');line(c,pts,3,'#a2cdd3');line(c,pts,.9,'#eff2e4')}
 function seatArt(c,x,y){rr(c,x-5,y-5,11,11,'#172e35','#66787e',2);rr(c,x-4,y-3,7,7,'#748a99','#a2b4bd',2);line(c,[[x-4,y-4],[x-4,y+4]],1,'#a7bdbd')}
 function screen(c,i,glow=false){let y=centers[i];c.save();if(glow){c.shadowColor='#93dfed';c.shadowBlur=20}c.beginPath();c.moveTo(884,y-77);c.quadraticCurveTo(1044,y-27,1044,y);c.quadraticCurveTo(1044,y+27,884,y+77);c.lineWidth=glow?8:6;c.strokeStyle=glow?'#bcefff':'#65777b';c.stroke();c.restore()}
-function buildArt(){art=document.createElement('canvas');art.width=1100;art.height=680;let c=art.getContext('2d');seed=92617;
-// Landscaping and airport-style roofless terminal, generated from original geometry.
-c.fillStyle='#6b7859';c.fillRect(0,0,1100,680);for(let i=0;i<50000;i++){c.fillStyle=rng()>.5?'#b4bd8a23':'#1c342527';c.fillRect(rng()*1100,rng()*680,1+rng()*2,1+rng()*2)}
-let hull=[[39,34],[300,34],[327,14],[459,14],[490,31],[1024,31],[1077,75],[1077,610],[1032,653],[506,653],[488,677],[343,677],[315,646],[22,646],[22,56]];
-c.save();c.shadowColor='#1a261ac7';c.shadowBlur=15;c.shadowOffsetY=7;c.shadowOffsetX=5;poly(c,hull,'#3e514b');c.restore();floor(c,hull,'#586c63',23);poly(c,hull,'#061b1620','#a1aa91',3);
-floor(c,[[30,44],[298,44],[319,64],[319,564],[291,583],[30,583]],'#b0a88c',17);wall(c,[[31,45],[298,45],[319,65],[319,88]],11);wall(c,[[319,126],[319,560],[294,585],[30,585],[30,45]],10);
-floor(c,[[329,27],[456,27],[484,45],[484,643],[451,666],[349,666],[329,644]],'#7a938b',22);pane(c,[[331,29],[455,29],[480,47]]);wall(c,[[330,29],[330,87]],8);wall(c,[[330,129],[330,645],[349,666]],8);
-// Queue switchbacks: terrazzo corridors with brass stanchions and tactile floor details.
-line(c,qPath.points,23,'#746f5b');line(c,qPath.points,19,'#d2c4a0');line(c,qPath.points,1,'#a79878');
-for(let i=0;i<qPath.points.length-1;i++){let a=qPath.points[i],b=qPath.points[i+1],dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy);let nx=-dy/len*12,ny=dx/len*12;for(let d=5;d<len;d+=17){let x=a[0]+dx*d/len,y=a[1]+dy*d/len;circ(c,x+nx,y+ny,2.1,'#4b5856');circ(c,x+nx-.5,y+ny-.5,1,'#c8d1c2');line(c,[[x-nx*.65,y-ny*.65],[x+nx*.65,y+ny*.65]],.65,'#9c9a8160')}if(i>1)line(c,[[a[0]+nx,a[1]+ny],[b[0]+nx,b[1]+ny]],1.3,'#76827a')}
-for(let y=140;y<560;y+=50){lampArt(c,40,y,'#f7deb2');lampArt(c,302,y,'#f7deb2')}
-for(let x=50;x<282;x+=48){bench(c,x,68,34,10);lampArt(c,x+12,61,'#e7dfc2')}
-for(let y=77;y<630;y+=54){planter(c,356,y,11);planter(c,462,y,10);bench(c,342,y+15,27,8)}
-line(c,[[385,107],[385,554]],25,'#687f78');line(c,[[385,107],[385,554]],17,'#93a99f');line(c,[[434,188],[434,635],[477,635],[477,667]],23,'#6b8b82');line(c,[[434,188],[434,635],[477,635],[477,667]],16,'#abc0b1');for(let y=125;y<635;y+=16)line(c,[[377,y],[393,y]],.7,'#657b6c85');
-// Three independent, fan-shaped theaters; their screen curves and seating are illustrative.
-for(let i=0;i<3;i++){let y=centers[i],p=[[491,y-64],[569,y-64],[638,y-95],[995,y-95],[1064,y-66],[1064,y+66],[995,y+95],[638,y+95],[569,y+64],[491,y+64]];
-c.save();c.shadowColor='#1a2725c0';c.shadowOffsetY=5;c.shadowBlur=8;poly(c,p,'#142a2c');c.restore();floor(c,p,i%2?'#304b57':'#344957',17);
-wall(c,[[491,y-64],[569,y-64],[638,y-95],[995,y-95],[1064,y-66],[1064,y+66],[995,y+95],[638,y+95],[569,y+64],[491,y+64]],10);wall(c,[[491,y-64],[491,y-13]],8);wall(c,[[491,y+13],[491,y+48]],8);
-floor(c,[[498,y-61],[570,y-61],[618,y-36],[618,y+36],[570,y+61],[498,y+61]],'#627a7b',12);
-line(c,[[385,y],[496,y],[590,y]],20,'#7c9894');line(c,[[385,y],[496,y],[590,y]],12,'#a5b4a7');
-line(c,[[598,y+62],[495,y+62],[434,y+62]],19,'#849b90');line(c,[[598,y+62],[495,y+62],[434,y+62]],12,'#c1c4aa');
-for(let k=0;k<5;k++){bench(c,510+k*12,y-47,11,11);bench(c,510+k*12,y+35,11,11)}
-// Movable-looking seating platforms, structural gantries and curved projection surface.
-rr(c,646,y-67,139,134,'#1a2c38','#829aa2',9);for(let row=0;row<3;row++){let x=674+row*43;rr(c,x-11,y-61,24,122,'#2b4550','#889ca2',6);for(let j=0;j<8;j++){let pos=seat(i,row*8+j);seatArt(c,pos[0],pos[1])}line(c,[[x-8,y-59],[x-8,y+59]],1.6,'#aebac2');for(let q=0;q<4;q++)lampArt(c,x+12,y-44+q*29,'#88c4d6',6)}
-for(let j=0;j<3;j++){cargo(c,628+j%2*12,y-84+j*9,10,8);cargo(c,628+j%2*12,y+72+j*7,10,6)}
-for(let h=0;h<6;h++){let x=813+h*25;line(c,[[x,y-77],[x,y-60]],1.5,'#7b9ba3');line(c,[[x,y+60],[x,y+77]],1.5,'#7b9ba3')}
-let g=c.createRadialGradient(986,y,5,986,y,119);g.addColorStop(0,'#779caf48');g.addColorStop(1,'#1b344200');circ(c,986,y,105,g);screen(c,i,false);
-for(let x=643;x<995;x+=40){lampArt(c,x,y-89,'#d2e4dc',9);lampArt(c,x,y+89,'#d2e4dc',9)}
-// More backstage detail around the projection and seat gantries.
-for(let q=0;q<5;q++){let x=802+q*36;rr(c,x,y-83,24,10,'#53616a','#8a9699',2);for(let k=0;k<4;k++)line(c,[[x+4+k*5,y-81],[x+4+k*5,y-75]],.8,'#202d34');rr(c,x,y+72,24,10,'#49575d','#8a9699',2)}
-for(let x=641;x<790;x+=15){line(c,[[x,y-73],[x+8,y-67]],1.3,'#778f9b');line(c,[[x,y+73],[x+8,y+67]],1.3,'#778f9b')}
-for(let j=0;j<4;j++){let x=796+j*21;rr(c,x,y-6,15,12,'#283943','#819599',3);line(c,[[x+2,y-3],[x+12,y-3]],1,'#90a0a9')}
-let theaterShade=c.createRadialGradient(835,y,32,835,y,183);theaterShade.addColorStop(0,'#06162200');theaterShade.addColorStop(1,'#07151d41');c.save();c.beginPath();p.forEach((pt,j)=>j?c.lineTo(...pt):c.moveTo(...pt));c.closePath();c.clip();c.fillStyle=theaterShade;c.fillRect(488,y-98,580,196);c.restore();
-plaque(c,'THEATER '+names[i],828,y-89);plaque(c,'BOARDING',545,y-39);plaque(c,'PROJECTION',858,y+53)}
-// Dense architectural details in the terminal concourse.
-for(let y=147;y<630;y+=72){for(let x of [341,452]){rr(c,x-5,y,15,12,'#576d68','#a4b2a7',2);line(c,[[x-3,y+3],[x+8,y+3]],1,'#c2cec0');lampArt(c,x+3,y+7,'#92bdc1',7)}}
-for(let x=92;x<290;x+=38){cargo(c,x,82,24,9);lampArt(c,x+12,91,'#d1d8c0',7)}
-// Terminal exterior trees and low landscaping.
-for(let i=0;i<25;i++){let x=5+rng()*1070,y=8+rng()*663;if(x<22||x>1080||y<23||y>655){planter(c,x,y,8+rng()*8)}}
-for(let x=45;x<310;x+=35)planter(c,x,614,13);line(c,[[40,646],[76,646]],18,'#bba98a');line(c,[[76,646],[76,583]],18,'#bba98a');for(let i=0;i<12;i++){cargo(c,278+(i%2)*12,600+Math.floor(i/2)*9,11,8)}
-plaque(c,'GUEST QUEUE',169,50);plaque(c,'FLIGHT CONCOURSE',401,48);plaque(c,'ENTRANCE',74,664);plaque(c,'EXIT',474,650);
-for(let i=0;i<65000;i++){c.fillStyle=i%2?'#dcd7c213':'#10191815';c.fillRect(rng()*1100,rng()*680,.7+rng(),.7+rng())}
-let vign=c.createRadialGradient(550,340,270,550,340,710);vign.addColorStop(0,'#0a201700');vign.addColorStop(1,'#0d211d55');c.fillStyle=vign;c.fillRect(0,0,1100,680)}
+function buildArt(){
+ art=document.createElement('canvas');art.width=2200;art.height=1360;const c=art.getContext('2d');c.scale(2,2);seed=133805;
+ const fill=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h)};
+ const box=(x,y,w,h)=>[[x,y],[x+w,y],[x+w,y+h],[x,y+h]];
+ const clip=p=>{c.beginPath();p.forEach((v,i)=>i?c.lineTo(...v):c.moveTo(...v));c.closePath();c.clip()};
+ const mix=(a,b,t)=>'#'+[0,1,2].map(i=>Math.round(parseInt(a.slice(1+2*i,3+2*i),16)*(1-t)+parseInt(b.slice(1+2*i,3+2*i),16)*t).toString(16).padStart(2,'0')).join('');
+ function shadow(p,col,blur=9){c.save();c.shadowColor='#111a22c9';c.shadowBlur=blur;c.shadowOffsetX=4;c.shadowOffsetY=6;poly(c,p,col);c.restore()}
+ function terrazzo(p,base,sz=11){c.save();clip(p);fill(0,0,1100,680,'#444b4b');let xs=p.map(v=>v[0]),ys=p.map(v=>v[1]),xmin=Math.min(...xs),xmax=Math.max(...xs),ymin=Math.min(...ys),ymax=Math.max(...ys);for(let y=ymin;y<ymax;y+=sz)for(let x=xmin;x<xmax;x+=sz){fill(x+.25,y+.25,sz-.5,sz-.5,mix(base,rng()>.5?'#e5e0d3':'#59676a',rng()*.18));fill(x+.3,y+.3,sz-.6,.55,'#ffffff20')}for(let j=0;j<(xmax-xmin)*(ymax-ymin)/5;j++){let x=xmin+rng()*(xmax-xmin),y=ymin+rng()*(ymax-ymin);fill(x,y,.5+rng()*1.3,.5+rng()*1,rng()>.5?'#ffffff20':'#13252f25')}c.restore()}
+ function steelWall(p,w=8){c.save();c.shadowColor='#070e17c9';c.shadowBlur=7;c.shadowOffsetY=4;c.shadowOffsetX=2;line(c,p,w+3,'#242e35');c.restore();line(c,p,w,'#7b8588');line(c,p,w-3,'#3e4e56');line(c,p,1.1,'#bec6c5');}
+ function beam(x,y,w,h){shadow(box(x,y,w,h),'#404e57',5);fill(x,y,w,h,'#626f77');fill(x,y,w,1.8,'#b5c3c9');fill(x,y+h-2,w,2,'#27353d');for(let j=3;j<w;j+=13){circ(c,x+j,y+h*.5,1.25,'#222c34');circ(c,x+j-.3,y+h*.5-.3,.6,'#c4d3d5')}}
+ function glow(x,y,r,col){let g=c.createRadialGradient(x,y,1,x,y,r);g.addColorStop(0,col+'70');g.addColorStop(.4,col+'26');g.addColorStop(1,col+'00');circ(c,x,y,r,g);circ(c,x,y,1.5,'#eaf9ff')}
+ function foliage(x,y,r){c.save();c.shadowColor='#172b24bf';c.shadowOffsetX=3;c.shadowOffsetY=4;c.shadowBlur=5;circ(c,x,y,r,'#465840');c.restore();for(let k=0;k<10;k++){let a=k*2.399,d=r*rng()*.54,xx=x+Math.cos(a)*d,yy=y+Math.sin(a)*d,s=r*(.35+rng()*.2);let g=c.createRadialGradient(xx-s*.2,yy-s*.3,0,xx,yy,s);g.addColorStop(0,'#a8ad70');g.addColorStop(.5,'#6d8554');g.addColorStop(1,'#263f33');circ(c,xx,yy,s,g)}}
+ function workstation(x,y,w,h){shadow(box(x,y,w,h),'#263940',3);rr(c,x,y,w,h,'#909da2','#33434c',1);fill(x+2,y+2,w-4,h-4,'#495c65');for(let j=4;j<w-3;j+=9){fill(x+j,y+3,6,4,'#2a7181');fill(x+j,y+8,2,2,'#91d7b7');fill(x+j+3,y+8,2,2,'#dfb66f')}}
+ function rack(x,y,w,h){shadow(box(x,y,w,h),'#28323b',3);fill(x,y,w,h,'#687581');fill(x+1,y+1,w-2,h-2,'#333f49');for(let j=2;j<h-1;j+=4){fill(x+2,y+j,w-4,2,'#879398');fill(x+w-4,y+j,1,1,'#88d4aa')}}
+ // Landscaped grounds and entire exposed architectural footprint, split into terminal and hangars.
+ fill(0,0,1100,680,'#6b795f');for(let i=0;i<38000;i++){fill(rng()*1100,rng()*680,.7+rng()*2,.7+rng()*2,rng()>.5?'#aabb8833':'#2d493b36')}
+ let hull=[[24,37],[320,37],[343,12],[471,12],[498,28],[1009,28],[1085,63],[1085,618],[1025,654],[510,654],[490,678],[342,678],[315,646],[24,646]];
+ shadow(hull,'#313c42',13);terrazzo(hull,'#717c7c',15);
+ steelWall([[25,646],[25,37],[320,37],[343,12],[471,12],[498,28],[1009,28],[1085,63],[1085,618],[1025,654],[510,654],[490,678],[342,678],[315,646]],10);
+ for(let i=0;i<95;i++){let x=5+rng()*1090,y=6+rng()*665;if(x<18||x>1089||y<23&&x<315||y>656&&x<324||y>662&&x>520)foliage(x,y,7+rng()*10)}
+ // Bright terminal: polished stone, steel columns, carpeted switchbacks and glass storefront walls.
+ terrazzo(box(30,45,289,532),'#c4c4b8',11);
+ terrazzo(box(36,50,272,44),'#9fa9a9',9);
+ for(let x=42;x<306;x+=54){shadow(box(x,58,44,23),'#52656e',3);bench(c,x+4,62,35,10);workstation(x+5,75,30,8)}
+ fill(42,124,213,432,'#9da7a5');for(let j=0;j<95;j++){let y=125+j*4.5;fill(43,y,211,1,'#c8d0c72c')}
+ line(c,qPath.points,23,'#56666f');line(c,qPath.points,19,'#d4cebb');line(c,qPath.points,15,'#d8d4c5');
+ for(let i=0;i<qPath.points.length-1;i++){let a=qPath.points[i],b=qPath.points[i+1],dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy);if(i>1)for(let s of [-1,1]){let nx=-dy/l*11*s,ny=dx/l*11*s;line(c,[[a[0]+nx,a[1]+ny],[b[0]+nx,b[1]+ny]],1.1,'#596b71');line(c,[[a[0]+nx+.6,a[1]+ny+.6],[b[0]+nx+.6,b[1]+ny+.6]],.5,'#e9edeb');for(let d=7;d<l;d+=16){let x=a[0]+nx+dx/l*d,y=a[1]+ny+dy/l*d;circ(c,x,y,1.9,'#344952');circ(c,x-.4,y-.4,.9,'#cad5d6')}}}
+ steelWall([[319,47],[319,87]],8);steelWall([[319,127],[319,579],[30,579]],8);
+ for(let y=116;y<565;y+=49){beam(278,y,25,6);glow(294,y+6,20,'#fff2bf');bench(c,271,y+13,34,9)}
+ // Paved forecourt, planted islands and open entry.
+ terrazzo(box(30,587,286,56),'#bfae91',8);line(c,[[40,646],[76,646],[76,579]],21,'#c5b697');
+ for(let x=104;x<307;x+=32){foliage(x,616,14);circ(c,x,633,2,'#ffdfad')}
+ // Long concourse: departure/arrival walking paths remain exact.
+ terrazzo([[327,22],[463,22],[487,42],[487,643],[468,667],[348,667],[327,643]],'#7e939e',12);
+ fill(369,96,34,474,'#b2c0c1');fill(421,178,29,460,'#a3b7b9');
+ line(c,[[385,107],[385,554]],19,'#b7c5c7');line(c,[[434,188],[434,635],[477,635],[477,667]],17,'#a9b9b7');
+ for(let y=133;y<636;y+=35){fill(377,y,16,2,'#d4e5e3');fill(426,y+8,16,2,'#d4e5e3')}
+ for(let y=49;y<633;y+=66){if(Math.abs(y-107)>25){bench(c,338,y,27,10);workstation(338,y+15,28,13);foliage(355,y+39,9)}if(centers.every(v=>Math.abs(y-v)>26&&Math.abs(y-v-62)>23)){bench(c,458,y,20,9);rack(461,y+15,13,19)}}
+ pane(c,[[329,24],[463,24],[484,42]]);steelWall([[327,25],[327,88]],7);steelWall([[327,128],[327,637],[348,667]],7);
+ for(let y=40;y<650;y+=30){fill(330,y,3,14,'#cbdde0');fill(483,y,3,14,'#a6b1b6')}
+ // Each theater is a deep black steel hangar with a curved dome, three banks of real seat geometry, and open visible service bays.
+ for(let i=0;i<3;i++){
+  const y=centers[i],p=[[492,y-68],[564,y-68],[623,y-97],[1002,y-97],[1067,y-66],[1074,y],[1067,y+66],[1002,y+97],[623,y+97],[564,y+68],[492,y+68]];
+  shadow(p,'#0c1821',10);terrazzo(p,'#283c49',10);
+  c.save();clip(p);let g=c.createLinearGradient(570,y,1070,y);g.addColorStop(0,'#4f626b');g.addColorStop(.18,'#1f3441');g.addColorStop(.65,'#121f2d');g.addColorStop(1,'#090f1b');fill(492,y-98,587,196,g);c.restore();
+  steelWall([[492,y-68],[564,y-68],[623,y-97],[1002,y-97],[1067,y-66],[1074,y],[1067,y+66],[1002,y+97],[623,y+97],[564,y+68],[492,y+68]],11);
+  terrazzo([[494,y-64],[566,y-64],[622,y-40],[622,y+49],[565,y+64],[494,y+64]],'#8a9fa2',9);
+  line(c,[[385,y],[496,y],[590,y]],18,'#596d75');line(c,[[385,y],[496,y],[590,y]],12,'#dae0d7');
+  line(c,[[598,y+62],[495,y+62],[434,y+62]],17,'#687e7f');line(c,[[598,y+62],[495,y+62],[434,y+62]],12,'#dad5bb');
+  steelWall([[492,y-66],[492,y-14]],7);steelWall([[492,y+13],[492,y+48]],7);
+  for(let j=0;j<4;j++){workstation(506+j*20,y-47,17,9);bench(c,508+j*21,y+32,17,8)}
+  // Steel service catwalks, racks and guard rails. No props cover passenger coordinates.
+  for(let x=632;x<995;x+=25){beam(x,y-91,20,8);beam(x,y+82,20,8);if(x>790){rack(x,y-77,19,10);rack(x,y+67,19,10)}}
+  for(let x=647;x<795;x+=18){line(c,[[x,y-77],[x+8,y-68]],2,'#7a9aa9');line(c,[[x,y+77],[x+8,y+68]],2,'#7a9aa9')}
+  // Seat platforms: machinery visible in dark recesses and softly illuminated edge markings.
+  shadow(box(649,y-68,132,136),'#0b111a',6);
+  for(let row=0;row<3;row++){let x=674+row*43;beam(x-14,y-64,28,128);fill(x-10,y-59,20,118,'#2b4354');for(let j=0;j<8;j++){let pos=seat(i,row*8+j);rr(c,pos[0]-7,pos[1]-6,14,12,'#141d2b','#90a7b7',2);rr(c,pos[0]-5,pos[1]-4,10,8,'#607e99','#9ab3c7',2);fill(pos[0]-5,pos[1]-4,2,8,'#d3e2ed');}line(c,[[x-12,y-61],[x-12,y+61]],1.4,'#d4b978');glow(x+13,y-59,12,'#79ccff');glow(x+13,y+59,12,'#79ccff')}
+  // Wide dark volume with concentric supports and softly lit curved projection scrim.
+  c.save();c.beginPath();c.ellipse(923,y,111,76,0,-Math.PI/2,Math.PI/2);c.strokeStyle='#6a808b';c.lineWidth=3;c.stroke();c.restore();
+  for(let k=0;k<5;k++){let x=804+k*17;beam(x,y-77,10,12);beam(x,y+65,10,12)}
+  c.save();c.beginPath();c.moveTo(884,y-77);c.quadraticCurveTo(1044,y-27,1044,y);c.quadraticCurveTo(1044,y+27,884,y+77);c.quadraticCurveTo(1022,y+18,1022,y);c.quadraticCurveTo(1022,y-18,884,y-77);c.closePath();let scr=c.createLinearGradient(925,y-75,1030,y+75);scr.addColorStop(0,'#9cbed0');scr.addColorStop(.5,'#5c8faa');scr.addColorStop(1,'#44697f');c.fillStyle=scr;c.fill();c.restore();screen(c,i,false);
+  for(let k=0;k<8;k++){glow(644+k*47,y-90,15,'#aed5e8');glow(644+k*47,y+90,15,'#aed5e8')}
+  glow(552,y-22,32,'#d5e7b6');glow(553,y+52,22,'#d9c59d');
+  plaque(c,'THEATER '+names[i],824,y-87);plaque(c,'BOARDING',550,y-32);plaque(c,'SCREEN',930,y+52)
+ }
+ plaque(c,'GUEST QUEUE',166,111);plaque(c,'FLIGHT CONCOURSE',405,47);plaque(c,'ENTRANCE',74,664);plaque(c,'EXIT',474,650);
+}
+
 function guest(g){circ(ctx,g.x+1,g.y+1,3.1,'#172425a0');circ(ctx,g.x,g.y,2.7,g.color);circ(ctx,g.x-.5,g.y-1,1,'#e8c6a2')}
-function draw(){if(!art)buildArt();ctx.drawImage(art,0,0);for(const g of queue)guest(g);for(const t of theaters){let y=centers[t.index];if(t.state==='showing'){let g=ctx.createRadialGradient(985,y,3,985,y,140);g.addColorStop(0,'#aadfff60');g.addColorStop(1,'#67bfe800');circ(ctx,985,y,133,g);screen(ctx,t.index,true);for(let k=0;k<4;k++){let x=880+Math.sin(elapsed*.15+k)*20+k*23;line(ctx,[[x,y-42],[x+13,y+28]],2,'#c8ebed30')}}for(const g of t.guests)guest(g);let col=t.state==='showing'?'#8bdba8':t.state==='complete'?'#e4ba65':t.state==='idle'?'#737f77':'#7bccd4';circ(ctx,1034,y-71,6,col);plaque(ctx,t.state.toUpperCase()+' · '+t.guests.length+'/'+cap,826,y+90)}}
+function draw(){if(!art)buildArt();ctx.drawImage(art,0,0,1100,680);for(const g of queue)guest(g);for(const t of theaters){let y=centers[t.index];if(t.state==='showing'){let g=ctx.createRadialGradient(985,y,3,985,y,140);g.addColorStop(0,'#aadfff60');g.addColorStop(1,'#67bfe800');circ(ctx,985,y,133,g);screen(ctx,t.index,true);for(let k=0;k<4;k++){let x=880+Math.sin(elapsed*.15+k)*20+k*23;line(ctx,[[x,y-42],[x+13,y+28]],2,'#c8ebed30')}}for(const g of t.guests)guest(g);let col=t.state==='showing'?'#8bdba8':t.state==='complete'?'#e4ba65':t.state==='idle'?'#737f77':'#7bccd4';circ(ctx,1034,y-71,6,col);plaque(ctx,t.state.toUpperCase()+' · '+t.guests.length+'/'+cap,826,y+90)}}
 for(let i=0;i<3;i++){$('admit'+i).onclick=()=>{if(!paused)admitGroup(i)};$('show'+i).onclick=()=>{if(!paused)startShow(i)};$('release'+i).onclick=()=>{if(!paused)release(i)};$('auto'+i).onchange=()=>log('Theater '+names[i]+' auto '+($('auto'+i).checked?'on':'off'))}
 $('admit').onchange=()=>{log($('admit').checked?'Entrance opened':'Entrance closed');ui()};$('rate').oninput=()=>{$('rateText').textContent=['Low','Normal','High'][+$('rate').value-1]};$('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'▶ Resume':'Ⅱ Pause';ui()};$('reset').onclick=reset;$('expand').onclick=()=>{let expanded=$('game').classList.toggle('fullscreen');$('expand').textContent=expanded?'Exit expanded view':'⛶ Expand'};
 document.addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;let key=Number(e.key);if(key>=1&&key<=9){let i=Math.floor((key-1)/3),action=['admit','show','release'][(key-1)%3];$(action+i).click()}if(e.code==='Space'&&document.activeElement.tagName!=='BUTTON'){e.preventDefault();$('pause').click()}});
 function tick(now){let dt=Math.min(.1,(now-last)/1000);last=now;if(!paused)update(dt*.5*+$('speed').value);draw();if(++frame%10===0)ui();requestAnimationFrame(tick)}reset();requestAnimationFrame(tick);
 </script><script src="simulator-console.js"></script>
 </body></html>
+
