@@ -16,7 +16,7 @@
 @media(max-width:900px){.side{grid-template-columns:1fr}.console{grid-row:auto}}@media(max-width:520px){.four{grid-template-columns:repeat(2,1fr)}}@media(max-height:480px) and (orientation:landscape){.mobile-mode .layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,.85fr);align-items:start}.mobile-mode .screen{max-width:none}.mobile-mode .map-wrap{max-height:none}.mobile-mode .map-panel{top:8px}}
 </style><style>.map-wrap{aspect-ratio:1100/680}.back-link{padding:9px 13px}.fleet{grid-template-columns:1fr}.console-zone .button-bank{margin-top:8px}.layout>div>.panel{margin-top:10px}.map-panel{min-width:0}@media(max-width:600px){.side{display:block}.console{margin-bottom:10px}.push{width:55px;height:55px}.selector{min-height:40px}.tools button{min-height:44px}.game-title{flex-wrap:wrap}}</style><link rel="stylesheet" href="simulator-console.css">
 </head>
-<body><header><div class="brand">Park<b>Ops</b></div><div class="tag">ATTRACTION SIMULATOR · v0.7</div><a href="index.html" class="back-link">← Attractions</a></header>
+<body><header><div class="brand">Park<b>Ops</b></div><div class="tag">ATTRACTION SIMULATOR · v0.9</div><a href="index.html" class="back-link">← Attractions</a></header>
 <main class="screen" id="game"><div class="game-title"><div><div class="tag">ANIMAL KINGDOM / MOUNTAIN COASTER</div><h1>Expedition Everest <span class="muted" style="font-size:12px">· inspired scenario</span></h1></div><div class="tools"><button id="pause">Ⅱ Pause</button><button id="expand">⛶ Expand</button><button id="reset">Restart</button></div></div>
 <div class="layout"><div><div class="map-panel"><div class="map-bar"><strong>Summit railway overview</strong><span class="live" id="liveLabel">RUNNING</span><span class="muted" id="clock">00:00</span></div><div class="map-wrap"><canvas id="map" width="1100" height="680" aria-label="Original mountain railway coaster cutaway with individual guests and trains"></canvas></div><div class="legend"><span><i style="background:#e9c392"></i>Guests</span><span><i style="background:#d3a76e"></i>Trains</span><span><i style="background:#93d3a9"></i>Station ready</span><span><i style="background:#9bc5d6"></i>Ride route</span></div></div>
 <div class="panel"><h3>Guest flow</h3><div class="metrics four"><div class="metric"><b id="queue">0</b><span>Waiting</span></div><div class="metric"><b id="aboard">0</b><span>Aboard</span></div><div class="metric"><b id="served">0</b><span>Completed</span></div><div class="metric"><b id="wait">0s</b><span>Oldest wait</span></div></div></div>
@@ -75,49 +75,80 @@ function wood(c,x,y,w,h){c.save();c.shadowColor='#192218aa';c.shadowBlur=4;c.sha
 function lampArt(c,x,y,col='#f5ce86'){let g=c.createRadialGradient(x,y,0,x,y,11);g.addColorStop(0,col+'9c');g.addColorStop(1,col+'00');circle(c,x,y,11,g);circle(c,x,y,2,col)}
 function dirt(c,pts,w=21){line(c,pts,w+7,'#6c644b');line(c,pts,w,'#b7a07c');line(c,pts,w-6,'#c4b18c')}
 function ridge(c,pts,color){poly(c,pts,color,'#59665b',.9)}
-function buildArt(){art=document.createElement('canvas');art.width=1100;art.height=680;let c=art.getContext('2d');seed=25409;
-let g=c.createLinearGradient(0,680,1000,0);g.addColorStop(0,'#819069');g.addColorStop(.45,'#627a5e');g.addColorStop(1,'#6e7974');c.fillStyle=g;c.fillRect(0,0,1100,680);for(let i=0;i<70000;i++){c.fillStyle=rng()>.5?'#aebf9525':'#283b2925';c.fillRect(rng()*1100,rng()*680,.7+rng()*2,.7+rng()*2)}
-// Mountain mass with angular original ridges, shaded rock and patchy snow.
-let mountain=[[304,31],[434,18],[535,54],[624,23],[770,29],[847,8],[1003,43],[1079,132],[1072,410],[1031,485],[884,528],[736,476],[657,422],[530,389],[445,336],[357,302],[312,222],[253,164]];
-c.save();c.shadowColor='#243b2faa';c.shadowOffsetX=8;c.shadowOffsetY=11;c.shadowBlur=18;poly(c,mountain,'#7d8980');c.restore();poly(c,mountain,'#8d9690','#5f6e67',2);ridge(c,[[304,31],[434,18],[535,54],[452,102],[347,143],[253,164]],'#a0a69a');ridge(c,[[434,18],[535,54],[624,23],[770,29],[671,115],[541,159],[452,102]],'#bdc1b4');ridge(c,[[770,29],[847,8],[1003,43],[930,105],[828,145],[671,115]],'#e3e6dc');ridge(c,[[1003,43],[1079,132],[1072,410],[1001,293],[1002,178],[930,105]],'#9faeab');ridge(c,[[452,102],[541,159],[671,115],[600,233],[455,211],[347,143]],'#879890');ridge(c,[[671,115],[828,145],[930,105],[1002,178],[922,267],[773,211],[600,233]],'#b6c3bf');ridge(c,[[347,143],[455,211],[600,233],[530,389],[445,336],[357,302],[312,222]],'#6a7d73');ridge(c,[[600,233],[773,211],[922,267],[884,379],[736,476],[657,422],[530,389]],'#798e85');ridge(c,[[922,267],[1001,293],[1072,410],[1031,485],[884,528],[884,379]],'#657970');
-// Grain and contour shading on the rocky mountain surface.
-c.save();c.beginPath();mountain.forEach((p,i)=>i?c.lineTo(...p):c.moveTo(...p));c.closePath();c.clip();for(let i=0;i<100000;i++){let x=253+rng()*826,y=8+rng()*515;c.fillStyle=rng()>.5?'#d5ddd014':'#21382d18';c.fillRect(x,y,.5+rng()*2,.5+rng()*2)}for(let i=0;i<1200;i++){let x=260+rng()*810,y=18+rng()*472;line(c,[[x,y],[x+2+rng()*8,y+2+rng()*6]],.6,y<150?'#e5ebdf42':'#344b4240')}for(let i=0;i<5;i++){let o=i*7;line(c,[[352+o,143],[453+o,211],[600+o,233],[530+o,389]],1.2,'#344c3d24');line(c,[[674+o,115],[773+o,211],[922+o,267],[884+o,379]],1.1,'#40574b2a')}c.restore();
-for(let i=0;i<170;i++){let x=300+rng()*750,y=28+rng()*430;if(!nearRail(x,y,26)&&x>340&&y<480)rock(c,x,y,5+rng()*17,y<130&&rng()>.36)}
-// A small mountain lake at the foot of the ridge.
-let lake=[[475,396],[533,379],[600,399],[635,437],[615,475],[546,488],[479,469],[451,438]];poly(c,lake,'#4b665b','#adb59a',7);poly(c,lake,'#507f84','#6a9291',2);for(let i=0;i<190;i++){let x=480+rng()*125,y=403+rng()*62;line(c,[[x,y],[x+3+rng()*10,y+.3]],.6,'#d1e7dc42')}
-// Trees on the valleys and lower approach.
-for(let i=0;i<240;i++){let x=10+rng()*1080,y=20+rng()*640;if(nearRail(x,y,31)||nearQueue(x,y,22)||(x>280&&x<565&&y>510)||(x>445&&x<640&&y>380&&y<490))continue;if((x<315||y>455||x>1010||y<70)&&rng()>.07){if(rng()>.5)pine(c,x,y,9+rng()*14);else tree(c,x,y,9+rng()*15)}}
-for(let i=0;i<35;i++){let x=300+rng()*770,y=470+rng()*195;if(!nearRail(x,y,25)&&!(x<540&&y>520))rock(c,x,y,4+rng()*9)}
-// Additional clustered forest edge and small scenic trail elements.
-for(let i=0;i<150;i++){let x=7+rng()*1086,y=12+rng()*657;if(nearRail(x,y,29)||nearQueue(x,y,23)||(x>278&&x<575&&y>510)||(x>445&&x<640&&y>380&&y<490))continue;let edge=x<145||x>1012||y>575||(y<75&&x<330);if(edge){if(rng()>.6)tree(c,x,y,7+rng()*12);else pine(c,x,y,8+rng()*11)}}
-for(let i=0;i<14;i++){let x=495+i%5*19,y=473+Math.floor(i/5)*5;if(!nearRail(x,y,17))rock(c,x,y,3+rng()*4)}
-// Village and outdoor queue at the foothills; textured pavers and stanchions.
-poly(c,[[36,375],[239,375],[283,422],[283,621],[30,621],[30,398]],'#91866a','#655e46',3);for(let y=384;y<617;y+=10)for(let x=39;x<250;x+=14){c.fillStyle=['#b8a68144','#766b4d33','#d2c0a155'][Math.floor(rng()*3)];c.fillRect(x+(y%3)*2,y,12,8)}
-dirt(c,qPath.points,17);for(let i=0;i<qPath.points.length-1;i++){let a=qPath.points[i],b=qPath.points[i+1],dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy),nx=-dy/len*10,ny=dx/len*10;if(i>1){line(c,[[a[0]+nx,a[1]+ny],[b[0]+nx,b[1]+ny]],1.1,'#625e4c');for(let d=5;d<len;d+=17){circle(c,a[0]+nx+dx*d/len,a[1]+ny+dy*d/len,1.7,'#594f3b');circle(c,a[0]+nx+dx*d/len-.4,a[1]+ny+dy*d/len-.5,.7,'#d6c6a2')}}}
-roof(c,49,323,62,42,0);roof(c,116,337,38,38,1);roof(c,240,329,40,35,2);for(let i=0;i<5;i++)lampArt(c,39,406+i*43);
-roof(c,478,599,54,39,0);roof(c,543,592,46,44,2);roof(c,603,611,41,36,1);for(let i=0;i<6;i++)lampArt(c,489+i*20,644);
-dirt(c,[[318,570],[318,614],[433,630],[500,655]],22);
-poly(c,[[288,511],[560,511],[572,529],[572,598],[290,598]],'#807d65','#b6ad8b',4);wood(c,294,558,265,32);wood(c,285,510,276,20);for(let i=0;i<7;i++){let x=304+i*34;line(c,[[x,511],[x,530]],3,'#65523a');lampArt(c,x,521)}
-// Roofless station and supply detailing near the loading and return platforms.
-for(let j=0;j<9;j++){let x=298+j*28;line(c,[[x,532],[x,536]],1.5,'#e2c99b');line(c,[[x,587],[x+12,587]],1.2,'#5f503d');if(j%2===0)rr(c,x+2,514,8,6,'#bdac81','#5f543e',1)}
-for(let j=0;j<4;j++){roof(c,610+j*21,579+j%2*8,19,16,j%3);lampArt(c,620+j*21,602)}
-// Single original rail circuit: steel rails, individually rendered timber ties and bridge spans.
-c.save();c.shadowColor='#1d2c25be';c.shadowBlur=6;c.shadowOffsetY=5;line(c,rail.points,23,'#344139');c.restore();line(c,rail.points,20,'#767065');line(c,rail.points,16,'#454846');let a=[],b=[];for(let d=0;d<=rail.total;d+=5){let p=at(rail,d,true),nx=-Math.sin(p.angle),ny=Math.cos(p.angle);a.push([p.x+nx*5,p.y+ny*5]);b.push([p.x-nx*5,p.y-ny*5]);if(Math.floor(d/5)%2===0){line(c,[[p.x+nx*9,p.y+ny*9],[p.x-nx*9,p.y-ny*9]],2.7,'#957a5a');line(c,[[p.x+nx*8,p.y+ny*8],[p.x-nx*8,p.y-ny*8]],.9,'#ceae82')}}line(c,a,2.3,'#bbc4c3');line(c,b,2.3,'#bbc4c3');line(c,a,.7,'#f4e9cd');line(c,b,.7,'#f4e9cd');
-for(let i=0;i<6;i++){let p=at(rail,rail.len[3*N]+i*16,true);line(c,[[p.x-18,p.y+12],[p.x+18,p.y+12]],3,'#9e8f68');line(c,[[p.x-16,p.y-12],[p.x+16,p.y-12]],2,'#b7a37a')}
-// Rock-cut portals, original mountain structures and scenic props beside the rail.
-for(let j of [6,10,14,18]){let p=at(rail,rail.len[j*N],true);c.save();c.translate(p.x,p.y);c.rotate(p.angle);for(let side of [-1,1])for(let i=0;i<4;i++)rock(c,-17+i*9,side*(15+i%2*3),8+(i%2)*4,j===10);c.restore()}
-for(let i=0;i<12;i++){let x=687+i%4*16,y=80+Math.floor(i/4)*12;if(!nearRail(x,y,21))rock(c,x,y,7,true)}
-for(let i=0;i<10;i++){let x=631+i%3*11,y=338+Math.floor(i/3)*9;if(!nearRail(x,y,17))rock(c,x,y,9)}
-roof(c,867,395,35,25,1);roof(c,904,391,30,31,0);lampArt(c,900,427);
-for(let x=294;x<552;x+=30){circle(c,x,559,2.6,'#59482f');circle(c,x,558,1.5,'#d4ac6c')}
-for(let i=0;i<50000;i++){c.fillStyle=i%2?'#d4d6bd10':'#15282013';c.fillRect(rng()*1100,rng()*680,.7+rng(),.7+rng())}
-let v=c.createRadialGradient(550,350,250,550,350,720);v.addColorStop(0,'#17281d00');v.addColorStop(1,'#17281d67');c.fillStyle=v;c.fillRect(0,0,1100,680);
-plaque(c,'OUTDOOR QUEUE',142,377);plaque(c,'ENTRANCE',65,662);plaque(c,'RETURN',300,509);plaque(c,'BOARDING STATION',433,509);plaque(c,'EXIT',475,650);plaque(c,'SUMMIT RIDGE',764,44);plaque(c,'MOUNTAIN PASS',938,323);plaque(c,'ROCK CUT',498,219);plaque(c,'VALLEY CROSSING',842,544);plaque(c,'ALPINE LAKE',548,439)}
+function buildArt(){
+ art=document.createElement('canvas');art.width=2200;art.height=1360;let c=art.getContext('2d');c.scale(2,2);seed=835024;
+ const fill=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h)};
+ const box=(x,y,w,h)=>[[x,y],[x+w,y],[x+w,y+h],[x,y+h]];
+ const clip=p=>{c.beginPath();p.forEach((v,i)=>i?c.lineTo(...v):c.moveTo(...v));c.closePath();c.clip()};
+ const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+ const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+ const railSamples=[],queueSamples=[];for(let d=0;d<rail.total;d+=8)railSamples.push(at(rail,d,true));for(let d=0;d<qPath.total;d+=8)queueSamples.push(at(qPath,d));const close=(points,x,y,r)=>points.some(p=>(p.x-x)**2+(p.y-y)**2<r*r);const closeRail=(x,y,r)=>close(railSamples,x,y,r),closeQueue=(x,y,r)=>close(queueSamples,x,y,r);
+ // Continuous procedural terrain relief, lithology, snow line and directional sun shading.
+ // This is a fictional mountain, calculated from an elevation field rather than flat polygons.
+ const w=1100,h=680,terrain=document.createElement('canvas');terrain.width=w;terrain.height=h;
+ const tc=terrain.getContext('2d'),out=tc.createImageData(w,h),heights=new Float32Array(w*h),detail=new Float32Array(w*h);
+ function hash(x,y){let v=Math.imul(x+1577,374761393)+Math.imul(y+419,668265263);v=Math.imul(v^(v>>>13),1274126177);return ((v^(v>>>16))>>>0)/4294967295}
+ function noise(x,y){let ix=Math.floor(x),iy=Math.floor(y),fx=x-ix,fy=y-iy;fx=fx*fx*(3-2*fx);fy=fy*fy*(3-2*fy);let a=hash(ix,iy)*(1-fx)+hash(ix+1,iy)*fx,b=hash(ix,iy+1)*(1-fx)+hash(ix+1,iy+1)*fx;return a*(1-fy)+b*fy}
+ function fract(x,y){return .51*noise(x/70,y/70)+.27*noise(x/32+33,y/32)+.13*noise(x/13,y/13+60)+.06*noise(x/5+91,y/5)+.03*noise(x/2.1,y/2.1)}
+ const peaks=[[477,129,114,150,155],[677,96,133,170,184],[854,85,120,155,232],[951,219,125,160,139],[580,285,130,120,115],[811,319,155,155,92]];
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){let i=y*w+x,n=fract(x,y),m=0;for(let [px,py,rx,ry,e] of peaks){let d=Math.hypot((x-px)/rx,(y-py)/ry);m=Math.max(m,e*Math.exp(-d*d*1.34))}let ridge=(1-Math.abs(noise(x/25+y/43,y/31)*2-1)),a=clamp(m/90,0,1);heights[i]=m*(.78+n*.45)+a*(ridge*19+(n-.5)*29)+(n-.5)*9;detail[i]=n;}
+ const rockColors=[[83,94,95],[132,126,118],[162,159,148]];
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){let i=y*w+x,e=heights[i],n=detail[i],dx=heights[y*w+Math.min(w-1,x+1)]-heights[y*w+Math.max(0,x-1)],dy=heights[Math.min(h-1,y+1)*w+x]-heights[Math.max(0,y-1)*w+x],slope=Math.hypot(dx,dy),sun=clamp(1+(dx+dy)*.08,.57,1.46);
+ let base=mix([89,105,75],[145,136,97],n);let rock=clamp((e-32)/74,0,1);base=mix(base,mix(rockColors[0],rockColors[2],n),rock);let snow=clamp((e-112+n*64-slope*3)/42,0,1);if(e<58)snow=0;base=mix(base,mix([177,190,194],[239,238,222],n),snow);let micro=(hash(x,y)-.5)*11;for(let j=0;j<3;j++)out.data[i*4+j]=clamp(base[j]*sun+micro,0,255);out.data[i*4+3]=255;}
+ tc.putImageData(out,0,0);c.drawImage(terrain,0,0,w,h);
+ // Glacial tarn and creek in the lower valley, with turquiose water and a rocky shoreline.
+ const lake=[[460,400],[487,385],[525,382],[552,393],[591,392],[621,419],[634,445],[619,468],[581,485],[542,481],[511,489],[478,469],[451,440]];
+ c.save();c.shadowColor='#203939b0';c.shadowBlur=8;c.shadowOffsetY=4;poly(c,lake,'#8d9479');c.restore();poly(c,lake,'#487f83','#a2a08a',4);
+ c.save();clip(lake);let lg=c.createRadialGradient(548,429,10,548,429,92);lg.addColorStop(0,'#276371');lg.addColorStop(.5,'#427f88');lg.addColorStop(.83,'#69a39d');lg.addColorStop(1,'#94aa91');fill(440,375,210,120,lg);
+ for(let i=0;i<380;i++){let x=448+rng()*190,y=382+rng()*108;line(c,[[x,y],[x+3+rng()*12,y+.3]],.4+rng()*.35,'#d7eee13c')}c.restore();
+ for(let i=0;i<lake.length;i++){let a=lake[i],b=lake[(i+1)%lake.length];for(let j=0;j<4;j++){let t=rng();rock(c,a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,2+rng()*5)}}
+ // Dense individual tree crowns in foothills, grading up into conifers and then bare snow.
+ for(let k=0;k<1750;k++){let x=8+rng()*1084,y=8+rng()*664,e=heights[Math.floor(y)*w+Math.floor(x)];
+  if(e>95||closeRail(x,y,16)||closeQueue(x,y,15)||(x>280&&x<575&&y>503)||(x>440&&x<642&&y>375&&y<496)||(x<285&&y>305&&y<650)||(x>466&&x<675&&y>575))continue;
+  if(noise(x/39,y/39)<.35)continue;
+  let r=4+rng()*12;if(e>40||rng()>.33)pine(c,x,y,r);else tree(c,x,y,r);
+ }
+ // Cliffs, rocky moraine deposits and snow-covered boulders against the mountainside.
+ for(let k=0;k<440;k++){let x=240+rng()*830,y=18+rng()*490,e=heights[Math.floor(y)*w+Math.floor(x)];
+  if(e<48||closeRail(x,y,17)||rng()>.56||x>444&&x<642&&y>375)continue;let r=3+rng()*9;rock(c,x,y,r,e>110&&rng()>.28);
+ }
+ // Foothill settlement and outdoor queue use contrasting material, not a bare switchback on flat grass.
+ function paving(x,y,w,h,col='#ab9777',sz=8){c.save();clip(box(x,y,w,h));fill(x,y,w,h,'#6b6351');for(let j=0;j<h;j+=sz)for(let i=-1;i<w/(sz*1.5)+1;i++){let xx=x+i*sz*1.5+(j/sz%2)*sz*.75;fill(xx+.4,y+j+.4,sz*1.5-.7,sz-.7,col);fill(xx+.8,y+j+.5,sz*1.5-1.3,.45,'#e3c79759');fill(xx+.7,y+j+sz-1,sz*1.5-1.4,.5,'#322b2560');if(rng()>.55)fill(xx+1,y+j+1,sz*1.5-2,sz-2,'#65594726')}c.restore()}
+ function stoneLine(p,wid=6){c.save();c.shadowColor='#202720bb';c.shadowBlur=5;c.shadowOffsetY=3;line(c,p,wid,'#55564b');c.restore();line(c,p,wid-2,'#a99c7d');line(c,p,1,'#d8c5a1')}
+ function hut(x,y,w,h,variant=0){c.save();c.shadowColor='#20271ecc';c.shadowBlur=5;c.shadowOffsetY=4;fill(x-2,y-2,w+4,h+4,'#514a36');c.restore();paving(x,y,w,h,variant?'#8a927d':'#b39a73',5);stoneLine([[x,y],[x+w,y],[x+w,y+h],[x,y+h],[x,y]],4);stoneLine([[x+w*.52,y],[x+w*.52,y+h*.6]],3);for(let i=0;i<3;i++){let xx=x+4+rng()*(w-9),yy=y+4+rng()*(h-8);rr(c,xx,yy,5,5,'#765339','#c6a674',1)}lampArt(c,x+w*.72,y+h*.35)}
+ paving(29,375,247,250,'#bba788',10);stoneLine([[30,625],[30,375],[239,375],[276,418]],7);stoneLine([[276,440],[276,619]],6);
+ paving(39,308,110,61,'#bda380',9);roof(c,43,319,58,43,0);hut(108,320,38,42,1);paving(41,252,108,54,'#bda380',9);roof(c,43,256,46,43,0);hut(96,257,40,42,0);
+ for(let x=40;x<147;x+=25)tree(c,x,302,7+rng()*3);
+ dirt(c,qPath.points,17);
+ for(let i=0;i<qPath.points.length-1;i++){let a=qPath.points[i],b=qPath.points[i+1],dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy);if(i>1)for(let s of [-1,1]){let nx=-dy/l*10*s,ny=dx/l*10*s;line(c,[[a[0]+nx,a[1]+ny],[b[0]+nx,b[1]+ny]],1.2,'#66563e');line(c,[[a[0]+nx+.4,a[1]+ny+.4],[b[0]+nx+.4,b[1]+ny+.4]],.5,'#e5cbb0');for(let d=6;d<l;d+=17){circle(c,a[0]+nx+dx*d/l,a[1]+ny+dy*d/l,1.7,'#4c3b31')}}}
+ for(let y=390;y<620;y+=46)lampArt(c,35,y);
+ // Station compound, weathered timber floor, waiting platforms, exposed support rooms, clearance for boarding.
+ paving(286,505,289,94,'#a29577',9);stoneLine([[286,505],[566,505],[575,530]],7);stoneLine([[288,599],[575,599],[575,565]],6);
+ wood(c,294,558,265,31);wood(c,289,509,276,20);
+ for(let i=0;i<9;i++){let x=301+i*29;fill(x,557,13,2,'#e2c39b');circle(c,x,584,2,'#4b382b');if(i%2===0){rr(c,x,513,14,10,'#896849','#463c32',1);lampArt(c,x+4,521)}}
+ // Exit path and village buildings with tin and terracotta roofs.
+ dirt(c,[[318,570],[318,614],[433,630],[500,655]],22);
+ paving(433,603,231,53,'#b7a183',8);roof(c,469,602,41,26,0);hut(518,609,32,39,1);roof(c,560,598,40,41,2);hut(607,607,45,36,0);
+ for(let j=0;j<6;j++)lampArt(c,472+j*29,650);
+ // Remote alpine maintenance refuge and trestle approach.
+ if(!closeRail(886,401,31)){paving(860,385,72,51,'#878977',7);roof(c,866,391,29,29,1);hut(901,389,25,29,1);lampArt(c,896,427)}
+ // Track remains centered on the exact original rail route; sleepers, steel shine and stone cuts.
+ c.save();c.shadowColor='#192825c9';c.shadowBlur=7;c.shadowOffsetY=5;line(c,rail.points,22,'#303c3a');c.restore();
+ line(c,rail.points,19,'#7c786c');line(c,rail.points,15,'#473f39');
+ let a=[],b=[];for(let d=0;d<=rail.total;d+=3){let p=at(rail,d,true),nx=-Math.sin(p.angle),ny=Math.cos(p.angle);a.push([p.x+nx*5,p.y+ny*5]);b.push([p.x-nx*5,p.y-ny*5]);if(Math.floor(d/3)%3===0){line(c,[[p.x+nx*9,p.y+ny*9],[p.x-nx*9,p.y-ny*9]],2.8,'#98795b');line(c,[[p.x+nx*8,p.y+ny*8],[p.x-nx*8,p.y-ny*8]],.7,'#dfba8b')}}
+ line(c,a,2.4,'#829a9d');line(c,b,2.4,'#829a9d');line(c,a,.8,'#f0e9d6');line(c,b,.8,'#f0e9d6');
+ // Structural bridge frames cast geometric shadows, and tunnels are framed by stone without hiding trains.
+ for(let d=rail.len[2*N]+10;d<rail.len[3*N]+30;d+=13){let p=at(rail,d,true),nx=-Math.sin(p.angle),ny=Math.cos(p.angle);line(c,[[p.x+nx*15,p.y+ny*15],[p.x+nx*10,p.y+ny*10]],2,'#c4ae8a');line(c,[[p.x-nx*15,p.y-ny*15],[p.x-nx*10,p.y-ny*10]],2,'#c4ae8a')}
+ for(let j of [6,10,14,18]){let p=at(rail,rail.len[j*N],true);c.save();c.translate(p.x,p.y);c.rotate(p.angle);for(let s of [-1,1]){rock(c,-11,s*18,10,j===10);rock(c,3,s*18,9,j===10);rock(c,13,s*20,6,j===10);line(c,[[-13,s*13],[14,s*13]],2,'#c2b8a6')}c.restore()}
+ plaque(c,'OUTDOOR QUEUE',142,377);plaque(c,'ENTRANCE',65,662);plaque(c,'RETURN',300,503);plaque(c,'BOARDING STATION',433,503);plaque(c,'EXIT',475,666);plaque(c,'SUMMIT RIDGE',764,40);plaque(c,'MOUNTAIN PASS',944,323);plaque(c,'ROCK CUT',498,219);plaque(c,'VALLEY CROSSING',842,544);plaque(c,'ALPINE LAKE',548,439)
+}
+
 function guest(g){circle(ctx,g.x+1,g.y+1,3,'#273026b0');circle(ctx,g.x,g.y,2.7,g.color);circle(ctx,g.x-.5,g.y-1,1,'#e9c5a0')}
 function train(t){for(let car=0;car<4;car++){let p=at(rail,t.d+(car-1.5)*17,true);ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.angle);ctx.shadowColor='#15251e90';ctx.shadowOffsetY=2;ctx.shadowBlur=3;rr(ctx,-8,-8,16,16,t.id===1?'#a46b42':t.id===2?'#718969':'#8e6551','#403b30',3);ctx.shadowBlur=0;rr(ctx,-6,-6,12,12,'#544b3b','#d4bf8d',2);for(let j=0;j<2;j++)line(ctx,[[-2+j*6,-6],[-2+j*6,6]],1.1,'#d1b579');for(let j=0;j<4;j++){let g=t.guests[car*4+j];if(g&&!g.walking)circle(ctx,(j%2===0?-3.5:3.5),(j<2?-3.8:3.8),2.5,g.color)}ctx.restore()}let p=at(rail,t.d,true);plaque(ctx,'T'+t.id,p.x,p.y-20)}
-function draw(){if(!art)buildArt();ctx.drawImage(art,0,0);for(const g of queue)guest(g);for(const g of exiting)guest(g);for(const t of trains){train(t);if(t.state==='boarding')for(const g of t.guests)if(g.walking)guest(g)}let t=station();if(t)circle(ctx,460,518,5,canDispatch()?'#8bddad':'#e3bb73');let u=returnStation();if(u)circle(ctx,300,518,5,'#dfb66e')}
+function draw(){if(!art)buildArt();ctx.drawImage(art,0,0,1100,680);for(const g of queue)guest(g);for(const g of exiting)guest(g);for(const t of trains){train(t);if(t.state==='boarding')for(const g of t.guests)if(g.walking)guest(g)}let t=station();if(t)circle(ctx,460,518,5,canDispatch()?'#8bddad':'#e3bb73');let u=returnStation();if(u)circle(ctx,300,518,5,'#dfb66e')}
 $('board').onclick=()=>{if(!paused)board()};$('dispatch').onclick=()=>{if(!paused)dispatch()};$('unload').onclick=()=>{if(!paused&&returnStation()?.wait>=3)unload()};$('reset').onclick=reset;$('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'▶ Resume':'Ⅱ Pause';ui()};$('expand').onclick=()=>{let expanded=$('game').classList.toggle('fullscreen');$('expand').textContent=expanded?'Exit expanded view':'⛶ Expand'};$('rate').oninput=()=>{$('rateText').textContent=['Low','Normal','High'][+$('rate').value-1]};$('admit').onchange=()=>{log($('admit').checked?'Entrance opened':'Entrance closed');ui()};$('auto').onchange=()=>log($('auto').checked?'Boarding automation on':'Boarding automation off');$('autoUnload').onchange=()=>log($('autoUnload').checked?'Unloading automation on':'Unloading automation off');
 document.addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;let id={b:'board',d:'dispatch',u:'unload'}[e.key.toLowerCase()];if(id)$(id).click();if(e.code==='Space'&&document.activeElement.tagName!=='BUTTON'){e.preventDefault();$('pause').click()}});
 function tick(now){let dt=Math.min(.1,(now-last)/1000);last=now;if(!paused)update(dt*.5*+$('speed').value);draw();if(++frame%10===0)ui();requestAnimationFrame(tick)}reset();requestAnimationFrame(tick);
 </script><script src="simulator-console.js"></script>
 </body></html>
+
